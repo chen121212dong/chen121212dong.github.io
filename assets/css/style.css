@@ -1,0 +1,13 @@
+body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;max-width:720px;margin:0 auto;padding:24px 20px;line-height:1.8;color:#222;background:#fff}
+a{color:#2563eb;text-decoration:none}a:hover{text-decoration:underline}
+.site-header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #eee;padding-bottom:16px;margin-bottom:32px}
+.site-title{font-size:22px;font-weight:700;color:#111}
+nav a{margin-left:16px;color:#555}
+.post-list{list-style:none;padding:0}.post-list li{margin:18px 0}
+.post-list .date{color:#888;font-size:14px;margin-right:12px}
+.meta{color:#888;font-size:14px}
+footer{border-top:1px solid #eee;margin-top:48px;padding-top:16px;color:#999;font-size:14px}
+code{background:#f3f4f6;padding:2px 6px;border-radius:4px}
+pre{background:#f3f4f6;padding:16px;border-radius:8px;overflow-x:auto}
+img{max-width:100%}
+@media(prefers-color-scheme:dark){body{background:#111;color:#e5e5e5}.site-title{color:#fff}nav a{color:#aaa}.site-header,footer{border-color:#333}code,pre{background:#222}}
