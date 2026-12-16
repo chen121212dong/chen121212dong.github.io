@@ -1,0 +1,6 @@
+title: 我的博客
+description: 记录生活与折腾
+lang: zh-CN
+timezone: Asia/Shanghai
+permalink: /posts/:title/
+markdown: kramdown
