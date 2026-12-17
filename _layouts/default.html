@@ -46,6 +46,44 @@
 <main id="main-content">{{ content }}</main>
 
 <footer class="site-footer">
+  {% assign runtime_start = "2026-12-16T10:38:01+08:00" | date: "%s" | plus: 0 %}
+  {% assign runtime_now = site.time | date: "%s" | plus: 0 %}
+  {% assign runtime_days = runtime_now | minus: runtime_start | divided_by: 86400 %}
+  {% if runtime_days < 0 %}{% assign runtime_days = 0 %}{% endif %}
+  <section class="runtime-card glass-l2" aria-labelledby="runtime-title" data-runtime-start="2026-12-16T10:38:01+08:00">
+    <div class="runtime-head">
+      <p class="eyebrow" id="runtime-title">SITE UPTIME · 运行记录</p>
+      <dl class="runtime-stats">
+        <div class="runtime-stat">
+          <dt>文章</dt>
+          <dd>{{ site.posts | size }} 篇</dd>
+        </div>
+        <div class="runtime-stat">
+          <dt>最近更新</dt>
+          <dd>{{ site.posts.first.date | date: '%Y-%m-%d' }}</dd>
+        </div>
+        <div class="runtime-stat">
+          <dt>本次停留</dt>
+          <dd data-visit-timer>00:00</dd>
+        </div>
+      </dl>
+    </div>
+    <div class="runtime-clock">
+      <span class="runtime-days" data-runtime-days>{{ runtime_days }}</span>
+      <span class="runtime-unit">天</span>
+      <span class="runtime-time" data-runtime-clock>00:00:00</span>
+    </div>
+    <p class="runtime-since">自 <time datetime="2026-12-16T10:38:01+08:00">2026 年 12 月 16 日</time> 起，这座小岛一直在亮着。</p>
+    <div class="runtime-progress">
+      <div class="runtime-progress-head">
+        <span>第一周年进度</span>
+        <span data-runtime-remaining>—</span>
+      </div>
+      <div class="runtime-progress-track" role="progressbar" aria-label="距离开站一周年" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <span class="runtime-progress-fill" data-runtime-progress></span>
+      </div>
+    </div>
+  </section>
   <div class="footer-card glass-l1">
     <div class="footer-brand">
       <span class="brand-mark" aria-hidden="true">屿</span>
@@ -65,6 +103,7 @@
     <span>Built with Jekyll &amp; GitHub Pages</span>
   </div>
 </footer>
+<button class="back-to-top glass-l1" id="back-to-top" type="button" aria-label="回到顶部">↑</button>
 
 <dialog class="search-dialog" id="search-dialog" aria-labelledby="search-title">
   <div class="search-dialog-inner glass-l3">

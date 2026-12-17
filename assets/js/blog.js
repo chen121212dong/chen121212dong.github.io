@@ -323,9 +323,102 @@
     }
   }
 
+  /* ------------------------------------------------------------------------
+     6. Site Runtime Counter (live uptime, anniversary progress, visit timer)
+     ------------------------------------------------------------------------ */
+  function initSiteRuntime() {
+    const card = document.querySelector("[data-runtime-start]");
+    if (!card) return;
+
+    const start = new Date(card.dataset.runtimeStart).getTime();
+    if (Number.isNaN(start)) return;
+
+    const daysEl = card.querySelector("[data-runtime-days]");
+    const clockEl = card.querySelector("[data-runtime-clock]");
+    const progressEl = card.querySelector("[data-runtime-progress]");
+    const progressTrack = card.querySelector(".runtime-progress-track");
+    const remainingEl = card.querySelector("[data-runtime-remaining]");
+    const visitEl = document.querySelector("[data-visit-timer]");
+
+    const pad = (value) => String(value).padStart(2, "0");
+
+    function update() {
+      const now = Date.now();
+      const elapsed = Math.max(0, now - start);
+      const totalSeconds = Math.floor(elapsed / 1000);
+      const days = Math.floor(totalSeconds / 86400);
+      const hours = Math.floor((totalSeconds % 86400) / 3600);
+      const minutes = Math.floor((totalSeconds % 3600) / 60);
+      const seconds = totalSeconds % 60;
+
+      if (daysEl) daysEl.textContent = days.toLocaleString("zh-CN");
+      if (clockEl) clockEl.textContent = `${pad(hours)}:${pad(minutes)}:${pad(seconds)}`;
+
+      const yearMs = 365 * 86400 * 1000;
+      const progress = Math.min(100, Math.max(0, (elapsed / yearMs) * 100));
+      if (progressEl) progressEl.style.width = `${progress.toFixed(2)}%`;
+      if (progressTrack) {
+        progressTrack.setAttribute("aria-valuenow", Math.round(progress));
+      }
+      if (remainingEl) {
+        remainingEl.textContent =
+          elapsed >= yearMs
+            ? "已经满一周年了"
+            : `距一周年还有 ${Math.max(0, Math.ceil((yearMs - elapsed) / 86400000))} 天`;
+      }
+    }
+
+    update();
+    window.setInterval(update, 1000);
+
+    if (visitEl) {
+      const visitStart = Date.now();
+      const updateVisit = () => {
+        const total = Math.floor((Date.now() - visitStart) / 1000);
+        visitEl.textContent = `${pad(Math.floor(total / 60))}:${pad(total % 60)}`;
+      };
+      updateVisit();
+      window.setInterval(updateVisit, 1000);
+    }
+  }
+
+  /* ------------------------------------------------------------------------
+     7. Back to Top Button
+     ------------------------------------------------------------------------ */
+  function initBackToTop() {
+    const button = document.querySelector("#back-to-top");
+    if (!button) return;
+
+    let ticking = false;
+
+    function updateVisibility() {
+      button.classList.toggle("is-visible", window.scrollY > 480);
+      ticking = false;
+    }
+
+    window.addEventListener(
+      "scroll",
+      () => {
+        if (!ticking) {
+          ticking = true;
+          requestAnimationFrame(updateVisibility);
+        }
+      },
+      { passive: true }
+    );
+
+    button.addEventListener("click", () => {
+      window.scrollTo({ top: 0, behavior: reducedMotion ? "auto" : "smooth" });
+    });
+
+    updateVisibility();
+  }
+
   initCategoryFilter();
   initCommandPalette();
   initSpotlights();
   initReadingProgress();
   initTableOfContents();
+  initSiteRuntime();
+  initBackToTop();
 })();
