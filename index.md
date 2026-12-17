@@ -75,19 +75,27 @@ layout: default
     </div>
     <a class="all-articles-link" href="{{ '/archive/' | relative_url }}">全部文章 <span aria-hidden="true">↗</span></a>
   </div>
+  {% assign preferred_categories = "技术,设计,随笔" | split: "," %}
+  {% assign category_names = site.categories | map: "first" %}
   <div class="category-filters" role="group" aria-label="按文章分类筛选">
     <button class="filter-button is-active" type="button" data-category="all" aria-pressed="true">全部 <span>{{ post_count }}</span></button>
-    <button class="filter-button" type="button" data-category="技术" aria-pressed="false">技术</button>
-    <button class="filter-button" type="button" data-category="设计" aria-pressed="false">设计</button>
-    <button class="filter-button" type="button" data-category="随笔" aria-pressed="false">随笔</button>
+    {% for name in preferred_categories %}
+    {% assign group = site.categories[name] %}
+    {% if group %}
+    <button class="filter-button" type="button" data-category="{{ name | escape }}" aria-pressed="false">{{ name | escape }} <span>{{ group | size }}</span></button>
+    {% endif %}
+    {% endfor %}
+    {% for pair in site.categories %}
+    {% assign name = pair[0] %}
+    {% unless preferred_categories contains name %}
+    <button class="filter-button" type="button" data-category="{{ name | escape }}" aria-pressed="false">{{ name | escape }} <span>{{ pair[1] | size }}</span></button>
+    {% endunless %}
+    {% endfor %}
   </div>
   <p class="search-status" id="search-status" aria-live="polite">显示 {{ post_count }} 篇文章</p>
   <div class="article-grid" id="post-list">
     {% for post in site.posts %}
-    {% assign reading_text = post.content | strip_html | strip_newlines %}
-    {% assign reading_chars = reading_text | size %}
-    {% assign reading_minutes = reading_chars | divided_by: 350 %}
-    {% if reading_minutes < 1 %}{% assign reading_minutes = 1 %}{% endif %}
+    {% include reading-time.html content=post.content %}
     <article class="glass-card glass-l2 article-card" data-spotlight data-categories="{{ post.categories | join: '|' | escape }}">
       <a class="article-card-link" href="{{ post.url | relative_url }}" aria-label="阅读：{{ post.title | escape }}">
         <div class="article-card-top">

@@ -12,7 +12,24 @@
 <meta property="og:description" content="{{ page_description | escape }}">
 <meta property="og:url" content="{{ page.url | absolute_url }}">
 <link rel="canonical" href="{{ page.url | absolute_url }}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{% if page.title %}{{ page.title | escape }} · {% endif %}{{ site.title | escape }}">
+<meta name="twitter:description" content="{{ page_description | escape }}">
+<meta property="og:image" content="{{ '/assets/og-default.png' | absolute_url }}">
+<meta name="twitter:image" content="{{ '/assets/og-default.png' | absolute_url }}">
 <link rel="alternate" type="application/atom+xml" title="{{ site.title | escape }}" href="{{ '/feed.xml' | relative_url }}">
+<link rel="icon" type="image/svg+xml" href="{{ '/assets/favicon.svg' | relative_url }}">
+<script>
+  (function () {
+    try {
+      var stored = localStorage.getItem("theme");
+      var theme = stored === "light" || stored === "dark" ? stored : (window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+      document.documentElement.dataset.theme = theme;
+      var size = localStorage.getItem("fontSize");
+      if (size === "large" || size === "xlarge") document.documentElement.dataset.fontSize = size;
+    } catch (e) {}
+  })();
+</script>
 <link rel="stylesheet" href="{{ '/assets/css/style.css' | relative_url }}">
 <script src="{{ '/assets/js/blog.js' | relative_url }}" defer></script>
 </head>
@@ -34,13 +51,18 @@
     <a href="{{ '/' | relative_url }}"{% if page.url == '/' %} aria-current="page"{% endif %}>首页</a>
     <a href="{{ '/' | relative_url }}#articles">文章</a>
     <a href="{{ '/archive/' | relative_url }}"{% if page.url == '/archive/' %} aria-current="page"{% endif %}>归档</a>
+    <a href="{{ '/tags/' | relative_url }}"{% if page.url == '/tags/' %} aria-current="page"{% endif %}>标签</a>
+    <a href="{{ '/friends/' | relative_url }}"{% if page.url == '/friends/' %} aria-current="page"{% endif %}>友链</a>
     <a href="{{ '/about/' | relative_url }}"{% if page.url == '/about/' %} aria-current="page"{% endif %}>关于</a>
   </nav>
-  <button class="search-trigger glass-l1" id="open-search" type="button" aria-haspopup="dialog" aria-controls="search-dialog">
-    <span class="search-icon" aria-hidden="true">⌕</span>
-    <span class="search-label">搜索</span>
-    <kbd>⌘ K</kbd>
-  </button>
+  <div class="header-actions">
+    <button class="theme-toggle glass-l1" id="theme-toggle" type="button" aria-label="切换浅色或深色主题" title="切换浅色或深色主题">☾</button>
+    <button class="search-trigger glass-l1" id="open-search" type="button" aria-haspopup="dialog" aria-controls="search-dialog">
+      <span class="search-icon" aria-hidden="true">⌕</span>
+      <span class="search-label">搜索</span>
+      <kbd>⌘ K</kbd>
+    </button>
+  </div>
 </header>
 
 <main id="main-content">{{ content }}</main>
@@ -115,6 +137,8 @@
     <div class="footer-links">
       <a href="https://github.com/chen121212dong" target="_blank" rel="me noopener noreferrer">GitHub ↗</a>
       <a href="{{ '/feed.xml' | relative_url }}">RSS / Atom</a>
+      <a href="{{ '/tags/' | relative_url }}">标签</a>
+      <a href="{{ '/friends/' | relative_url }}">友链</a>
       <a href="{{ '/archive/' | relative_url }}">全部归档</a>
     </div>
   </div>

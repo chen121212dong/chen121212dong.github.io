@@ -7,3 +7,11 @@ url: https://chen121212dong.github.io
 baseurl: ""
 permalink: /posts/:title/
 markdown: kramdown
+plugins:
+  - jekyll-sitemap
+comments:
+  provider: utterances
+  repo: chen121212dong/chen121212dong.github.io
+  issue_term: pathname
+  label: comment
+  theme: preferred-color-scheme

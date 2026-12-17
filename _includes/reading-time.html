@@ -1,0 +1,4 @@
+{% assign reading_text = include.content | strip_html | strip_newlines %}
+{% assign reading_chars = reading_text | size %}
+{% assign reading_minutes = reading_chars | divided_by: 350 %}
+{% if reading_minutes < 1 %}{% assign reading_minutes = 1 %}{% endif %}
