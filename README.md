@@ -1,8 +1,10 @@
-# 折腾记录
+# 光屿
 
-我的个人博客，记录服务器、编程和各种小工具的折腾过程。
+我的个人博客，在深色光影之间记录服务器、编程、小工具与数字生活的折腾过程。
 
 基于 Jekyll + GitHub Pages，线上地址：https://chen121212dong.github.io/
+
+采用 Apple VisionOS / Liquid Glass 视觉风格，支持 `⌘K / Ctrl+K` 全局搜索弹窗、首页按分类筛选、文章自动目录与阅读进度条，也可通过归档页和 RSS / Atom 订阅浏览。
 
 ## 结构
 
@@ -11,6 +13,9 @@
 ├── _layouts/          # 页面模板（default / post）
 ├── _posts/            # 文章，Markdown 格式
 ├── assets/css/        # 样式，支持深色模式
+├── assets/js/         # 首页搜索和分类筛选
+├── archive.md         # 文章归档
+├── feed.xml           # Atom/RSS 阅读器订阅源
 ├── index.md           # 首页
 └── about.md           # 关于页
 ```
@@ -24,6 +29,8 @@
 layout: post
 title: 文章标题
 date: 2026-12-16
+categories: [分类]
+tags: [标签]
 ---
 
 正文用 Markdown 写。
@@ -33,6 +40,5 @@ date: 2026-12-16
 
 ## 待办
 
-- [ ] 文章分类和标签
 - [ ] 评论功能
 - [ ] 绑定自己的域名

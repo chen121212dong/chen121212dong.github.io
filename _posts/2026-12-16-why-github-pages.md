@@ -2,6 +2,9 @@
 layout: post
 title: 博客为什么放在 GitHub Pages，而不是自己的服务器
 date: 2026-12-16
+categories: [技术]
+tags: [GitHub Pages, Jekyll, 静态网站]
+featured: true
 ---
 
 开博客之前纠结了一下放哪：我有一台免费云服务器，完全可以在上面跑一个博客程序。最后还是选了 GitHub Pages，原因记一下。

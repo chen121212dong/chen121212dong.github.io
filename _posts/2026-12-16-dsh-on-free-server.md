@@ -2,6 +2,8 @@
 layout: post
 title: 在免费服务器上装 DSH，用手机远程写代码
 date: 2026-12-16
+categories: [技术]
+tags: [DSH, SSH, 手机开发]
 ---
 
 手头有一台免费的云服务器（InstaBox 的免费档，4 核 8G），一直想把它用起来。最近在上面装了 DSH（DeepSeek Harness），配合手机上的 App，可以直接远程连到服务器上写代码、跑命令，记录一下配置过程和踩的坑。
