@@ -1587,21 +1587,36 @@ main#main-content {
   font-variant-numeric: tabular-nums;
 }
 
+.runtime-label {
+  position: relative;
+  z-index: 1;
+  margin: 16px 0 0;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
 .runtime-clock {
   position: relative;
   z-index: 1;
   display: flex;
   align-items: baseline;
-  gap: 10px;
-  margin-top: 14px;
+  gap: 18px;
+  margin-top: 6px;
   flex-wrap: wrap;
 }
 
-.runtime-days {
-  font-size: clamp(3rem, 7vw, 4.6rem);
+.runtime-seg {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+}
+
+.runtime-num {
+  font-family: var(--font-mono);
+  font-size: clamp(1.8rem, 4.6vw, 2.6rem);
   font-weight: 700;
-  line-height: 1;
-  letter-spacing: -0.05em;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
   background: linear-gradient(135deg, #ffffff 10%, #7dd3fc 60%, #a5b4fc 100%);
   -webkit-background-clip: text;
   background-clip: text;
@@ -1610,18 +1625,9 @@ main#main-content {
 }
 
 .runtime-unit {
-  font-size: 18px;
-  font-weight: 600;
+  font-size: 13px;
+  font-weight: 500;
   color: var(--text-secondary);
-  margin-right: 6px;
-}
-
-.runtime-time {
-  font-family: var(--font-mono);
-  font-size: 15px;
-  color: var(--accent-cyan-soft);
-  letter-spacing: 0.04em;
-  font-variant-numeric: tabular-nums;
 }
 
 .runtime-since {
@@ -2011,11 +2017,7 @@ main#main-content {
   }
 
   .runtime-clock {
-    gap: 6px;
-  }
-
-  .runtime-time {
-    font-size: 13.5px;
+    gap: 10px 14px;
   }
 
   .back-to-top {

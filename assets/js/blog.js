@@ -333,8 +333,11 @@
     const start = new Date(card.dataset.runtimeStart).getTime();
     if (Number.isNaN(start)) return;
 
+    const yearsEl = card.querySelector("[data-runtime-years]");
     const daysEl = card.querySelector("[data-runtime-days]");
-    const clockEl = card.querySelector("[data-runtime-clock]");
+    const hoursEl = card.querySelector("[data-runtime-hours]");
+    const minutesEl = card.querySelector("[data-runtime-minutes]");
+    const secondsEl = card.querySelector("[data-runtime-seconds]");
     const progressEl = card.querySelector("[data-runtime-progress]");
     const progressTrack = card.querySelector(".runtime-progress-track");
     const remainingEl = card.querySelector("[data-runtime-remaining]");
@@ -346,13 +349,18 @@
       const now = Date.now();
       const elapsed = Math.max(0, now - start);
       const totalSeconds = Math.floor(elapsed / 1000);
-      const days = Math.floor(totalSeconds / 86400);
+      const totalDays = Math.floor(totalSeconds / 86400);
+      const years = Math.floor(totalDays / 365);
+      const days = totalDays % 365;
       const hours = Math.floor((totalSeconds % 86400) / 3600);
       const minutes = Math.floor((totalSeconds % 3600) / 60);
       const seconds = totalSeconds % 60;
 
+      if (yearsEl) yearsEl.textContent = years.toLocaleString("zh-CN");
       if (daysEl) daysEl.textContent = days.toLocaleString("zh-CN");
-      if (clockEl) clockEl.textContent = `${pad(hours)}:${pad(minutes)}:${pad(seconds)}`;
+      if (hoursEl) hoursEl.textContent = pad(hours);
+      if (minutesEl) minutesEl.textContent = pad(minutes);
+      if (secondsEl) secondsEl.textContent = pad(seconds);
 
       const yearMs = 365 * 86400 * 1000;
       const progress = Math.min(100, Math.max(0, (elapsed / yearMs) * 100));

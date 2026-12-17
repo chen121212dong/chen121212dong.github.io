@@ -50,6 +50,8 @@
   {% assign runtime_now = site.time | date: "%s" | plus: 0 %}
   {% assign runtime_days = runtime_now | minus: runtime_start | divided_by: 86400 %}
   {% if runtime_days < 0 %}{% assign runtime_days = 0 %}{% endif %}
+  {% assign runtime_years = runtime_days | divided_by: 365 %}
+  {% assign runtime_day_rest = runtime_days | modulo: 365 %}
   <section class="runtime-card glass-l2" aria-labelledby="runtime-title" data-runtime-start="2026-12-16T10:38:01+08:00">
     <div class="runtime-head">
       <p class="eyebrow" id="runtime-title">SITE UPTIME · 运行记录</p>
@@ -68,10 +70,28 @@
         </div>
       </dl>
     </div>
-    <div class="runtime-clock">
-      <span class="runtime-days" data-runtime-days>{{ runtime_days }}</span>
-      <span class="runtime-unit">天</span>
-      <span class="runtime-time" data-runtime-clock>00:00:00</span>
+    <p class="runtime-label">本站已运行</p>
+    <div class="runtime-clock" role="timer" aria-live="off">
+      <span class="runtime-seg">
+        <span class="runtime-num" data-runtime-years>{{ runtime_years }}</span>
+        <span class="runtime-unit">年</span>
+      </span>
+      <span class="runtime-seg">
+        <span class="runtime-num" data-runtime-days>{{ runtime_day_rest }}</span>
+        <span class="runtime-unit">天</span>
+      </span>
+      <span class="runtime-seg">
+        <span class="runtime-num" data-runtime-hours>00</span>
+        <span class="runtime-unit">时</span>
+      </span>
+      <span class="runtime-seg">
+        <span class="runtime-num" data-runtime-minutes>00</span>
+        <span class="runtime-unit">分</span>
+      </span>
+      <span class="runtime-seg">
+        <span class="runtime-num" data-runtime-seconds>00</span>
+        <span class="runtime-unit">秒</span>
+      </span>
     </div>
     <p class="runtime-since">自 <time datetime="2026-12-16T10:38:01+08:00">2026 年 12 月 16 日</time> 起，这座小岛一直在亮着。</p>
     <div class="runtime-progress">
