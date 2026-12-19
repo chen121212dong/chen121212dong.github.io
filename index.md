@@ -7,7 +7,7 @@ layout: default
 {% assign post_count = site.posts.size %}
 
 <!-- 01 序言 -->
-<section class="hero" id="hero" data-chapter="序言">
+<section class="hero shell" id="hero" data-chapter="序言">
   <h1 class="hero__title">
     <span class="line" data-reveal><span>在奔跑的技术日常里，</span></span>
     <span class="line" data-reveal style="--i:1"><span>留一座安静的光屿。</span></span>
@@ -110,7 +110,7 @@ layout: default
 </section>
 
 <!-- 02 关于 -->
-<section class="about" id="about-brief" data-chapter="关于">
+<section class="about shell" id="about-brief" data-chapter="关于">
   <span class="label mono"><i class="label__stroke" aria-hidden="true"></i>关于</span>
   <p class="about__text" data-reveal>
     工具总在迭代，踩过的坑却值得留痕。写下来，是用克制与耐心，给未来的自己留一盏小灯。
@@ -142,7 +142,7 @@ layout: default
 {% assign f_chars = featured_post.content | strip_html | strip_newlines | size %}
 {% assign f_mins = f_chars | divided_by: 350 %}
 {% if f_mins < 1 %}{% assign f_mins = 1 %}{% endif %}
-<section class="featured" id="featured" data-chapter="精选">
+<section class="featured shell" id="featured" data-chapter="精选">
   <div class="rule featured__rule" data-reveal></div>
   <div class="featured__grid">
     <div class="featured__copy" data-reveal>
@@ -182,7 +182,7 @@ layout: default
 {% endif %}
 
 <!-- 04 文章列表 -->
-<section class="articles" id="articles" data-chapter="文章">
+<section class="articles shell" id="articles" data-chapter="文章">
   <div class="rule" data-reveal></div>
   <header class="articles__head">
     <div class="articles__head-l">
@@ -235,11 +235,13 @@ layout: default
 </section>
 
 <!-- 05 去处 -->
-<section class="contact" id="contact" data-chapter="去处">
+<section class="contact shell" id="contact" data-chapter="去处">
   <div class="rule" data-reveal></div>
   <div class="contact__head">
-    <span class="label mono"><i class="label__stroke" aria-hidden="true"></i>去处 · ELSEWHERE</span>
-    <h2 class="contact__title" data-reveal>也可以在这里<br>找到我。</h2>
+    <div class="contact__head-text">
+      <span class="label mono"><i class="label__stroke" aria-hidden="true"></i>去处 · ELSEWHERE</span>
+      <h2 class="contact__title" data-reveal>也可以在这里<br>找到我。</h2>
+    </div>
     <svg class="contact__art" viewBox="0 0 360 280" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <g class="house__smoke" stroke-width="1">
         <path d="M224 120 C 222 96, 238 84, 234 58 C 231 38, 242 24, 246 12"/>

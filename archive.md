@@ -4,13 +4,13 @@ title: 文章归档
 permalink: /archive/
 ---
 
-<section class="sub-hero">
+<section class="sub-hero shell">
   <span class="label mono"><i class="label__stroke" aria-hidden="true"></i>归档 · ARCHIVE</span>
   <h1 class="sub-hero__title">文章归档</h1>
   <p class="sub-hero__lead">按发布时间翻阅「{{ site.title | escape }}」的全部 {{ site.posts.size }} 篇手记。</p>
 </section>
 
-<div class="archive-wrap">
+<div class="archive-wrap shell">
   {% assign posts_by_year = site.posts | group_by_exp: "post", "post.date | date: '%Y'" %}
   {% for year in posts_by_year %}
   <section class="archive-year" data-chapter="{{ year.name }}">

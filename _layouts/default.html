@@ -48,83 +48,123 @@
 </aside>
 
 <header class="nav" id="nav">
-  <a class="nav__name" href="{{ '/' | relative_url }}" aria-label="{{ site.title | escape }} 首页">
-    <span class="nav__mark" aria-hidden="true">屿</span>
-    <span>{{ site.title | escape }}</span>
-  </a>
-  <nav class="nav__links mono" aria-label="主导航">
-    <a href="{{ '/' | relative_url }}#articles" class="link"{% if page.url == '/' %} aria-current="page"{% endif %}>文章</a>
-    <a href="{{ '/archive/' | relative_url }}" class="link"{% if page.url == '/archive/' %} aria-current="page"{% endif %}>归档</a>
-    <a href="{{ '/tags/' | relative_url }}" class="link"{% if page.url == '/tags/' %} aria-current="page"{% endif %}>标签</a>
-    <a href="{{ '/friends/' | relative_url }}" class="link"{% if page.url == '/friends/' %} aria-current="page"{% endif %}>友链</a>
-    <a href="{{ '/about/' | relative_url }}" class="link"{% if page.url == '/about/' %} aria-current="page"{% endif %}>关于</a>
-    <button class="nav__search link" id="open-search" type="button" aria-haspopup="dialog" aria-controls="search-dialog">搜索 <kbd>⌘K</kbd></button>
-    <button class="nav__theme" id="theme-toggle" type="button" aria-label="切换纸墨日夜模式" title="切换纸墨日夜模式">☾</button>
-    <span class="nav__clock" id="clock" aria-hidden="true">UTC+8 --:--</span>
-  </nav>
+  <div class="nav__inner">
+    <a class="nav__name" href="{{ '/' | relative_url }}" aria-label="{{ site.title | escape }} 首页">
+      <span class="nav__mark" aria-hidden="true">屿</span>
+      <span>{{ site.title | escape }}</span>
+    </a>
+
+    <nav class="nav__links mono" aria-label="主导航">
+      <a href="{{ '/' | relative_url }}#articles" class="link"{% if page.url == '/' %} aria-current="page"{% endif %}>文章</a>
+      <a href="{{ '/archive/' | relative_url }}" class="link"{% if page.url == '/archive/' %} aria-current="page"{% endif %}>归档</a>
+      <a href="{{ '/tags/' | relative_url }}" class="link"{% if page.url == '/tags/' %} aria-current="page"{% endif %}>标签</a>
+      <a href="{{ '/friends/' | relative_url }}" class="link"{% if page.url == '/friends/' %} aria-current="page"{% endif %}>友链</a>
+      <a href="{{ '/about/' | relative_url }}" class="link"{% if page.url == '/about/' %} aria-current="page"{% endif %}>关于</a>
+    </nav>
+
+    <div class="nav__tools mono">
+      <button class="nav__search link" id="open-search" type="button" aria-haspopup="dialog" aria-controls="search-dialog" aria-label="搜索文章">
+        <span class="nav__search-icon" aria-hidden="true">⌕</span>
+        <span class="nav__search-label">搜索</span>
+        <kbd>⌘K</kbd>
+      </button>
+      <button class="nav__theme" id="theme-toggle" type="button" aria-label="切换纸墨日夜模式" title="切换纸墨日夜模式">☾</button>
+      <span class="nav__clock" id="clock" aria-hidden="true">UTC+8 --:--</span>
+      <button class="nav__menu-btn" id="menu-toggle" type="button" aria-label="打开导航菜单" aria-expanded="false" aria-controls="mobile-drawer">
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+  </div>
   <i class="progress" id="progress" aria-hidden="true"></i>
 </header>
+
+<div class="mobile-drawer" id="mobile-drawer" hidden>
+  <div class="mobile-drawer__panel">
+    <div class="mobile-drawer__head mono">
+      <span class="label"><i class="label__stroke" aria-hidden="true"></i>导航 · MENU</span>
+      <button class="dialog-close" id="menu-close" type="button" aria-label="关闭导航菜单">关闭</button>
+    </div>
+    <nav class="mobile-drawer__nav" aria-label="移动端主导航">
+      <a href="{{ '/' | relative_url }}"{% if page.url == '/' %} aria-current="page"{% endif %}><span>首页</span><i class="mono">01</i></a>
+      <a href="{{ '/' | relative_url }}#articles"><span>文章</span><i class="mono">02</i></a>
+      <a href="{{ '/archive/' | relative_url }}"{% if page.url == '/archive/' %} aria-current="page"{% endif %}><span>归档</span><i class="mono">03</i></a>
+      <a href="{{ '/tags/' | relative_url }}"{% if page.url == '/tags/' %} aria-current="page"{% endif %}><span>标签</span><i class="mono">04</i></a>
+      <a href="{{ '/friends/' | relative_url }}"{% if page.url == '/friends/' %} aria-current="page"{% endif %}><span>友链</span><i class="mono">05</i></a>
+      <a href="{{ '/about/' | relative_url }}"{% if page.url == '/about/' %} aria-current="page"{% endif %}><span>关于</span><i class="mono">06</i></a>
+    </nav>
+    <div class="mobile-drawer__foot mono">
+      <div class="mobile-drawer__links">
+        <a href="https://github.com/chen121212dong" class="link" target="_blank" rel="me noopener noreferrer">GitHub<i>↗</i></a>
+        <a href="{{ '/feed.xml' | relative_url }}" class="link">RSS / Atom<i>↗</i></a>
+      </div>
+      <span class="mobile-drawer__clock" data-mobile-clock>UTC+8 --:--</span>
+    </div>
+  </div>
+</div>
 
 <main id="top">{{ content }}</main>
 
 <footer class="foot" id="foot">
-  {% assign runtime_start = "2026-12-16T10:38:01+08:00" | date: "%s" | plus: 0 %}
-  {% assign runtime_now = site.time | date: "%s" | plus: 0 %}
-  {% assign runtime_days = runtime_now | minus: runtime_start | divided_by: 86400 %}
-  {% if runtime_days < 0 %}{% assign runtime_days = 0 %}{% endif %}
-  {% assign runtime_years = runtime_days | divided_by: 365 %}
-  {% assign runtime_day_rest = runtime_days | modulo: 365 %}
+  <div class="shell">
+    {% assign runtime_start = "2026-12-16T10:38:01+08:00" | date: "%s" | plus: 0 %}
+    {% assign runtime_now = site.time | date: "%s" | plus: 0 %}
+    {% assign runtime_days = runtime_now | minus: runtime_start | divided_by: 86400 %}
+    {% if runtime_days < 0 %}{% assign runtime_days = 0 %}{% endif %}
+    {% assign runtime_years = runtime_days | divided_by: 365 %}
+    {% assign runtime_day_rest = runtime_days | modulo: 365 %}
 
-  <section class="uptime rule is-in" aria-labelledby="runtime-title" data-runtime-start="2026-12-16T10:38:01+08:00">
-    <div class="uptime__top mono">
-      <span class="label" id="runtime-title"><i class="label__stroke" aria-hidden="true"></i>运行记录 · SITE UPTIME</span>
-      <span class="uptime__meta">
-        <span>文章 {{ site.posts | size }} 篇</span>
-        <i>·</i>
-        <span>更新于 {{ site.posts.first.date | date: '%Y.%m.%d' }}</span>
-        <i>·</i>
-        <span>本次停留 <b data-visit-timer>00:00</b></span>
+    <section class="uptime rule is-in" aria-labelledby="runtime-title" data-runtime-start="2026-12-16T10:38:01+08:00">
+      <div class="uptime__top mono">
+        <span class="label" id="runtime-title"><i class="label__stroke" aria-hidden="true"></i>运行记录 · SITE UPTIME</span>
+        <span class="uptime__meta">
+          <span>文章 {{ site.posts | size }} 篇</span>
+          <i>·</i>
+          <span>更新于 {{ site.posts.first.date | date: '%Y.%m.%d' }}</span>
+          <i>·</i>
+          <span>本次停留 <b data-visit-timer>00:00</b></span>
+        </span>
+      </div>
+      <div class="uptime__body">
+        <div class="uptime__clock" role="timer" aria-live="off">
+          <span class="uptime__seg"><b data-runtime-years>{{ runtime_years }}</b><em>年</em></span>
+          <span class="uptime__seg"><b data-runtime-days>{{ runtime_day_rest }}</b><em>天</em></span>
+          <span class="uptime__seg"><b data-runtime-hours>00</b><em>时</em></span>
+          <span class="uptime__seg"><b data-runtime-minutes>00</b><em>分</em></span>
+          <span class="uptime__seg"><b data-runtime-seconds>00</b><em>秒</em></span>
+        </div>
+        <div class="uptime__anniv">
+          <div class="uptime__anniv-head mono">
+            <span>自 2026.12.16 起 · 周年进度</span>
+            <span data-runtime-remaining>—</span>
+          </div>
+          <div class="uptime__track" role="progressbar" aria-label="距离开站一周年" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <i data-runtime-progress></i>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="foot__rule rule is-in"></div>
+    <p class="foot__quote">微光虽小，亦照前路。</p>
+    <div class="foot__seal" aria-hidden="true">
+      <svg viewBox="0 0 240 64" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M18 46 Q 58 28, 96 42 T 174 38 T 224 44" stroke-width="1" opacity="0.35"/>
+        <path d="M46 42 Q 78 16, 118 39" stroke-width="1.15" opacity="0.55"/>
+        <path d="M108 40 Q 144 10, 186 40" stroke-width="1.15" opacity="0.7"/>
+        <circle cx="154" cy="18" r="5" stroke-width="1" opacity="0.65"/>
+        <line x1="12" y1="50" x2="228" y2="50" stroke-width="0.7" opacity="0.22"/>
+      </svg>
+    </div>
+    <div class="foot__row mono">
+      <span>© {{ site.time | date: '%Y' }} {{ site.title | escape }} · {{ site.author | escape }}</span>
+      <span class="foot__motto"><em>Keep tinkering, keep writing.</em>保持好奇，慢慢记录。</span>
+      <span class="foot__actions">
+        <a href="https://github.com/chen121212dong" class="link" target="_blank" rel="me noopener noreferrer">GitHub<i>↗</i></a>
+        <a href="{{ '/feed.xml' | relative_url }}" class="link">RSS<i>↗</i></a>
+        <a href="#top" class="link">回到顶部 ↑</a>
       </span>
     </div>
-    <div class="uptime__body">
-      <div class="uptime__clock" role="timer" aria-live="off">
-        <span class="uptime__seg"><b data-runtime-years>{{ runtime_years }}</b><em>年</em></span>
-        <span class="uptime__seg"><b data-runtime-days>{{ runtime_day_rest }}</b><em>天</em></span>
-        <span class="uptime__seg"><b data-runtime-hours>00</b><em>时</em></span>
-        <span class="uptime__seg"><b data-runtime-minutes>00</b><em>分</em></span>
-        <span class="uptime__seg"><b data-runtime-seconds>00</b><em>秒</em></span>
-      </div>
-      <div class="uptime__anniv">
-        <div class="uptime__anniv-head mono">
-          <span>自 2026.12.16 起 · 周年进度</span>
-          <span data-runtime-remaining>—</span>
-        </div>
-        <div class="uptime__track" role="progressbar" aria-label="距离开站一周年" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-          <i data-runtime-progress></i>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <div class="foot__rule rule is-in"></div>
-  <p class="foot__quote">微光虽小，亦照前路。</p>
-  <div class="foot__seal" aria-hidden="true">
-    <svg viewBox="0 0 240 64" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M18 46 Q 58 28, 96 42 T 174 38 T 224 44" stroke-width="1" opacity="0.35"/>
-      <path d="M46 42 Q 78 16, 118 39" stroke-width="1.15" opacity="0.55"/>
-      <path d="M108 40 Q 144 10, 186 40" stroke-width="1.15" opacity="0.7"/>
-      <circle cx="154" cy="18" r="5" stroke-width="1" opacity="0.65"/>
-      <line x1="12" y1="50" x2="228" y2="50" stroke-width="0.7" opacity="0.22"/>
-    </svg>
-  </div>
-  <div class="foot__row mono">
-    <span>© {{ site.time | date: '%Y' }} {{ site.title | escape }} · {{ site.author | escape }}</span>
-    <span class="foot__motto"><em>Keep tinkering, keep writing.</em>保持好奇，慢慢记录。</span>
-    <span class="foot__actions">
-      <a href="https://github.com/chen121212dong" class="link" target="_blank" rel="me noopener noreferrer">GitHub<i>↗</i></a>
-      <a href="{{ '/feed.xml' | relative_url }}" class="link">RSS<i>↗</i></a>
-      <a href="#top" class="link">回到顶部 ↑</a>
-    </span>
   </div>
 </footer>
 

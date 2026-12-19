@@ -49,11 +49,14 @@
   }
 
   /* ------------------------------------------------------------------------
-     2. Live UTC+8 Clock in Header
+     2. Live UTC+8 Clock in Header & Mobile Drawer
      ------------------------------------------------------------------------ */
   function initClock() {
-    const el = document.querySelector("#clock");
-    if (!el) return;
+    const els = [
+      document.querySelector("#clock"),
+      document.querySelector("[data-mobile-clock]"),
+    ].filter(Boolean);
+    if (!els.length) return;
 
     function tick() {
       const now = new Date();
@@ -61,11 +64,69 @@
       const shanghai = new Date(utcMs + 8 * 3600000);
       const hh = String(shanghai.getHours()).padStart(2, "0");
       const mm = String(shanghai.getMinutes()).padStart(2, "0");
-      el.textContent = `UTC+8 ${hh}:${mm}`;
+      const label = `UTC+8 ${hh}:${mm}`;
+      for (const el of els) el.textContent = label;
     }
 
     tick();
     setInterval(tick, 15000);
+  }
+
+  /* ------------------------------------------------------------------------
+     2b. Mobile Navigation Drawer
+     ------------------------------------------------------------------------ */
+  function initMobileDrawer() {
+    const toggleBtn = document.querySelector("#menu-toggle");
+    const closeBtn = document.querySelector("#menu-close");
+    const drawer = document.querySelector("#mobile-drawer");
+    if (!toggleBtn || !drawer) return;
+
+    let closeTimer = null;
+
+    function openDrawer() {
+      clearTimeout(closeTimer);
+      drawer.hidden = false;
+      document.body.classList.add("is-drawer-open");
+      toggleBtn.setAttribute("aria-expanded", "true");
+      requestAnimationFrame(() => drawer.classList.add("is-open"));
+    }
+
+    function closeDrawer(restoreFocus = false) {
+      if (drawer.hidden) return;
+      drawer.classList.remove("is-open");
+      document.body.classList.remove("is-drawer-open");
+      toggleBtn.setAttribute("aria-expanded", "false");
+      clearTimeout(closeTimer);
+      closeTimer = setTimeout(() => {
+        drawer.hidden = true;
+      }, reducedMotion ? 0 : 280);
+      if (restoreFocus) toggleBtn.focus();
+    }
+
+    toggleBtn.addEventListener("click", () => {
+      if (drawer.hidden) openDrawer();
+      else closeDrawer(true);
+    });
+
+    if (closeBtn) {
+      closeBtn.addEventListener("click", () => closeDrawer(true));
+    }
+
+    for (const link of drawer.querySelectorAll("a")) {
+      link.addEventListener("click", () => closeDrawer(false));
+    }
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && !drawer.hidden) {
+        closeDrawer(true);
+      }
+    });
+
+    window.addEventListener("resize", () => {
+      if (window.innerWidth > 820 && !drawer.hidden) {
+        closeDrawer(false);
+      }
+    });
   }
 
   /* ------------------------------------------------------------------------
@@ -394,8 +455,31 @@
         }
         usedIds.add(uniqueId);
         heading.id = uniqueId;
-        return { el: heading, id: uniqueId, label: heading.textContent.trim() };
+        return {
+          el: heading,
+          id: uniqueId,
+          label: heading.textContent.trim(),
+          level: heading.tagName,
+        };
       });
+
+      const mobileToc = document.querySelector("#mobile-toc");
+      const mobileTocList = document.querySelector("#mobile-toc-list");
+      if (mobileToc && mobileTocList && targets.length >= 2) {
+        mobileToc.hidden = false;
+        for (const target of targets) {
+          const li = document.createElement("li");
+          if (target.level === "H3") li.className = "is-h3";
+          const a = document.createElement("a");
+          a.href = `#${target.id}`;
+          a.textContent = target.label;
+          a.addEventListener("click", () => {
+            mobileToc.open = false;
+          });
+          li.appendChild(a);
+          mobileTocList.appendChild(li);
+        }
+      }
     } else {
       const chapters = [...document.querySelectorAll("[data-chapter]")];
       targets = chapters.map((section, index) => {
@@ -616,6 +700,7 @@
 
   initNavAndProgress();
   initClock();
+  initMobileDrawer();
   initThemeToggle();
   initReveals();
   initButtonFills();

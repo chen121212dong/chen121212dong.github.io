@@ -4,13 +4,13 @@ title: 标签
 permalink: /tags/
 ---
 
-<section class="sub-hero">
+<section class="sub-hero shell">
   <span class="label mono"><i class="label__stroke" aria-hidden="true"></i>标签 · TOPICS</span>
   <h1 class="sub-hero__title">按主题翻阅</h1>
   <p class="sub-hero__lead">全部记录按关键词归类，目前共 {{ site.tags.size }} 个标签。</p>
 </section>
 
-<div class="tags-wrap">
+<div class="tags-wrap shell">
   <div class="rule is-in"></div>
   <nav class="tag-cloud mono" aria-label="标签快速跳转">
     {% for pair in site.tags %}

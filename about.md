@@ -4,13 +4,13 @@ title: 关于
 permalink: /about/
 ---
 
-<section class="sub-hero">
+<section class="sub-hero shell">
   <span class="label mono"><i class="label__stroke" aria-hidden="true"></i>关于 · ABOUT</span>
   <h1 class="sub-hero__title">关于光屿</h1>
   <p class="sub-hero__lead">你好，我是 {{ site.author | escape }}。这里是我留在互联网上的一方安静工作台。</p>
 </section>
 
-<section class="about-page">
+<section class="about-page shell">
   <div class="rule is-in"></div>
   <div class="about-page__grid">
     <div class="about-page__side mono">
