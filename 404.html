@@ -3,12 +3,13 @@ layout: default
 title: 页面未找到
 permalink: /404.html
 ---
-<section class="glass-card glass-l2 not-found-card" data-spotlight>
-  <p class="not-found-code">404</p>
-  <h1>这座小岛上没有这个页面</h1>
-  <p>链接可能已经失效，或者页面搬到了别处。回到首页，或者用搜索找找看。</p>
-  <div class="not-found-actions">
-    <a class="glass-back" href="{{ '/' | relative_url }}">← 返回首页</a>
-    <button class="glass-back" type="button" onclick="document.querySelector('#open-search')?.click()">搜索文章</button>
+
+<section class="not-found">
+  <span class="label mono"><i class="label__stroke" aria-hidden="true"></i>404 · NOT FOUND</span>
+  <h1 class="not-found__title">这座小岛上，<br>暂时没有这个页面。</h1>
+  <p class="not-found__lead">链接可能已经失效，或者文章搬去了别处。可以回到首页，或者打开搜索找找看。</p>
+  <div class="not-found__actions">
+    <a class="btn" href="{{ '/' | relative_url }}" data-btn-fill><span>返回首页</span><i>←</i></a>
+    <button class="btn btn--ghost" type="button" data-btn-fill onclick="document.querySelector('#open-search')?.click()"><span>搜索文章</span><i>↗</i></button>
   </div>
 </section>

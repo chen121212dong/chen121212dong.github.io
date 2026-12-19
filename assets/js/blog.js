@@ -2,7 +2,163 @@
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   /* ------------------------------------------------------------------------
-     1. Homepage Category Filter
+     Toast Helper
+     ------------------------------------------------------------------------ */
+  let toastTimer = null;
+  function showToast(message) {
+    const toast = document.querySelector("#toast");
+    if (!toast) return;
+    toast.textContent = message;
+    toast.classList.add("is-on");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove("is-on"), 2400);
+  }
+
+  /* ------------------------------------------------------------------------
+     1. Sticky Header Frosted State & Reading Progress Hairline
+     ------------------------------------------------------------------------ */
+  function initNavAndProgress() {
+    const nav = document.querySelector("#nav");
+    const progress = document.querySelector("#progress");
+    let ticking = false;
+
+    function update() {
+      const y = window.scrollY;
+      if (nav) {
+        nav.classList.toggle("is-stuck", y > 18);
+      }
+      if (progress) {
+        const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+        const ratio = docHeight > 0 ? Math.min(1, Math.max(0, y / docHeight)) : 0;
+        progress.style.transform = `scaleX(${ratio.toFixed(4)})`;
+      }
+      ticking = false;
+    }
+
+    window.addEventListener(
+      "scroll",
+      () => {
+        if (!ticking) {
+          ticking = true;
+          requestAnimationFrame(update);
+        }
+      },
+      { passive: true }
+    );
+    update();
+  }
+
+  /* ------------------------------------------------------------------------
+     2. Live UTC+8 Clock in Header
+     ------------------------------------------------------------------------ */
+  function initClock() {
+    const el = document.querySelector("#clock");
+    if (!el) return;
+
+    function tick() {
+      const now = new Date();
+      const utcMs = now.getTime() + now.getTimezoneOffset() * 60000;
+      const shanghai = new Date(utcMs + 8 * 3600000);
+      const hh = String(shanghai.getHours()).padStart(2, "0");
+      const mm = String(shanghai.getMinutes()).padStart(2, "0");
+      el.textContent = `UTC+8 ${hh}:${mm}`;
+    }
+
+    tick();
+    setInterval(tick, 15000);
+  }
+
+  /* ------------------------------------------------------------------------
+     3. Paper / Night-Ink Theme Toggle
+     ------------------------------------------------------------------------ */
+  function initThemeToggle() {
+    const btn = document.querySelector("#theme-toggle");
+    if (!btn) return;
+
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+
+    function applyTheme(theme) {
+      document.documentElement.dataset.theme = theme;
+      btn.textContent = theme === "dark" ? "☀" : "☾";
+      btn.setAttribute("aria-pressed", String(theme === "dark"));
+      if (metaTheme) {
+        metaTheme.setAttribute("content", theme === "dark" ? "#161513" : "#f3f1ec");
+      }
+      const iframe = document.querySelector("iframe.utterances-frame");
+      if (iframe && iframe.contentWindow) {
+        iframe.contentWindow.postMessage(
+          { type: "set-theme", theme: theme === "dark" ? "github-dark" : "github-light" },
+          "https://utteranc.es"
+        );
+      }
+    }
+
+    const current = document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+    applyTheme(current);
+
+    btn.addEventListener("click", () => {
+      const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+      applyTheme(next);
+      try {
+        localStorage.setItem("theme", next);
+      } catch (e) {}
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     4. Scroll Reveal for Hairline Rules & Editorial Blocks
+     ------------------------------------------------------------------------ */
+  function initReveals() {
+    const targets = [...document.querySelectorAll("[data-reveal], .rule:not(.is-in)")];
+    if (!targets.length) return;
+
+    if (reducedMotion || !("IntersectionObserver" in window)) {
+      for (const el of targets) el.classList.add("is-in");
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-in");
+            observer.unobserve(entry.target);
+          }
+        }
+      },
+      { rootMargin: "0px 0px -6% 0px", threshold: 0.02 }
+    );
+
+    for (const el of targets) {
+      const rect = el.getBoundingClientRect();
+      if (rect.top < window.innerHeight * 0.96) {
+        el.classList.add("is-in");
+      } else {
+        observer.observe(el);
+      }
+    }
+  }
+
+  /* ------------------------------------------------------------------------
+     5. Tactile Pill Button Radial Ink Fill Origin
+     ------------------------------------------------------------------------ */
+  function initButtonFills() {
+    if (reducedMotion || window.matchMedia("(hover: none)").matches) return;
+
+    const buttons = document.querySelectorAll("[data-btn-fill]");
+    for (const btn of buttons) {
+      const setOrigin = (event) => {
+        const rect = btn.getBoundingClientRect();
+        btn.style.setProperty("--mx", `${event.clientX - rect.left}px`);
+        btn.style.setProperty("--my", `${event.clientY - rect.top}px`);
+      };
+      btn.addEventListener("pointerenter", setOrigin);
+      btn.addEventListener("pointermove", setOrigin);
+    }
+  }
+
+  /* ------------------------------------------------------------------------
+     6. Homepage Category Filter
      ------------------------------------------------------------------------ */
   function initCategoryFilter() {
     const list = document.querySelector("#post-list");
@@ -25,14 +181,17 @@
           .filter(Boolean);
         const visible = category === "all" || categories.includes(category);
         card.hidden = !visible;
-        if (visible) visibleCount += 1;
+        if (visible) {
+          card.classList.add("is-in");
+          visibleCount += 1;
+        }
       }
 
       if (status) {
         status.textContent =
           category === "all"
-            ? `显示 ${visibleCount} 篇文章`
-            : `分类「${category}」共 ${visibleCount} 篇文章`;
+            ? `共 ${visibleCount} 篇`
+            : `「${category}」共 ${visibleCount} 篇`;
       }
 
       if (noResults) {
@@ -54,7 +213,7 @@
   }
 
   /* ------------------------------------------------------------------------
-     2. Command Palette Search Dialog (⌘K / Ctrl+K)
+     7. Command Palette Full-Text Search (⌘K / Ctrl+K)
      ------------------------------------------------------------------------ */
   function initCommandPalette() {
     const dialog = document.querySelector("#search-dialog");
@@ -63,60 +222,50 @@
     const input = document.querySelector("#command-search");
     const resultsList = document.querySelector("#command-results");
     const emptyMsg = document.querySelector("#command-empty");
-    const hint = document.querySelector("#command-hint");
 
     if (!dialog || !input || !resultsList) return;
 
-    let fallbackItems = [...resultsList.querySelectorAll("[data-command-item]")];
-    const fallbackHTML = resultsList.innerHTML;
-    let index = null;
-    let indexPromise = null;
+    const items = [...resultsList.querySelectorAll("[data-command-item]")];
     let selectedIndex = -1;
+    let indexLoaded = false;
 
-    function loadIndex() {
-      if (index) return Promise.resolve(index);
-      if (indexPromise) return indexPromise;
-
-      const cacheKey = "blog-search-index";
+    async function loadFullTextIndex() {
+      if (indexLoaded) return;
+      indexLoaded = true;
+      const indexUrl = dialog.dataset.searchIndex;
+      if (!indexUrl) return;
       try {
-        const cached = sessionStorage.getItem(cacheKey);
-        if (cached) {
-          index = JSON.parse(cached);
-          return Promise.resolve(index);
+        const res = await fetch(indexUrl);
+        if (!res.ok) return;
+        const docs = await res.json();
+        const byUrl = new Map(docs.map((doc) => [doc.url, doc]));
+        for (const item of items) {
+          const doc = byUrl.get(item.dataset.url);
+          if (doc) {
+            item.dataset.searchText = [
+              doc.title,
+              doc.categories,
+              doc.tags,
+              doc.excerpt,
+              doc.content,
+            ]
+              .filter(Boolean)
+              .join(" ");
+          }
         }
-      } catch (e) {}
-
-      indexPromise = fetch("/search.json", { credentials: "same-origin" })
-        .then((response) => {
-          if (!response.ok) throw new Error("search index unavailable");
-          return response.json();
-        })
-        .then((data) => {
-          index = Array.isArray(data) ? data : [];
-          try {
-            sessionStorage.setItem(cacheKey, JSON.stringify(index));
-          } catch (e) {}
-          return index;
-        })
-        .catch(() => {
-          index = null;
-          return null;
-        });
-
-      return indexPromise;
+        if (input.value.trim()) filterItems();
+      } catch (e) {
+        // Fallback silently to pre-rendered HTML search text
+      }
     }
 
     function getVisibleItems() {
-      return [...resultsList.querySelectorAll("li[data-command-item], li[data-search-result]")].filter(
-        (item) => !item.hidden
-      );
+      return items.filter((item) => !item.hidden);
     }
 
     function updateSelection(nextIndex) {
       const visible = getVisibleItems();
-      for (const item of resultsList.children) {
-        item.classList.remove("is-selected");
-      }
+      for (const item of items) item.classList.remove("is-selected");
       if (!visible.length) {
         selectedIndex = -1;
         return;
@@ -125,83 +274,6 @@
       const activeItem = visible[selectedIndex];
       activeItem.classList.add("is-selected");
       activeItem.scrollIntoView({ block: "nearest" });
-    }
-
-    function escapeHtml(value) {
-      return String(value)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#39;");
-    }
-
-    function highlight(text, terms) {
-      let safe = escapeHtml(text);
-      for (const term of terms) {
-        const escaped = term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-        safe = safe.replace(new RegExp(`(${escaped})`, "gi"), "<mark>$1</mark>");
-      }
-      return safe;
-    }
-
-    function buildSnippet(content, terms) {
-      if (!content) return "";
-      const lower = content.toLocaleLowerCase();
-      let firstIndex = -1;
-      for (const term of terms) {
-        const position = lower.indexOf(term);
-        if (position !== -1 && (firstIndex === -1 || position < firstIndex)) firstIndex = position;
-      }
-      if (firstIndex === -1) return content.slice(0, 90) + (content.length > 90 ? "…" : "");
-      const start = Math.max(0, firstIndex - 36);
-      const end = Math.min(content.length, firstIndex + 84);
-      return (start > 0 ? "…" : "") + content.slice(start, end) + (end < content.length ? "…" : "");
-    }
-
-    function renderFromIndex(terms) {
-      if (!terms.length) {
-        resultsList.innerHTML = "";
-        return;
-      }
-
-      const matches = [];
-      for (const post of index) {
-        const haystack = `${post.title} ${post.excerpt} ${post.content} ${post.tags} ${post.categories}`.toLocaleLowerCase();
-        if (!terms.every((term) => haystack.includes(term))) continue;
-        const titleHit = terms.some((term) => post.title.toLocaleLowerCase().includes(term));
-        const tagHit = terms.some((term) => `${post.tags} ${post.categories}`.toLocaleLowerCase().includes(term));
-        matches.push({ post, score: (titleHit ? 3 : 0) + (tagHit ? 1 : 0) });
-      }
-
-      matches.sort((a, b) => b.score - a.score || String(b.post.date).localeCompare(String(a.post.date)));
-      const limited = matches.slice(0, 50);
-
-      resultsList.innerHTML = limited
-        .map(({ post }) => {
-          const snippet = buildSnippet(post.content, terms);
-          return `<li data-search-result>
-            <a href="${escapeHtml(post.url)}">
-              <span class="command-result-title">${highlight(post.title, terms)}</span>
-              <span class="command-result-meta">${escapeHtml(post.date)} · ${escapeHtml(post.categories)}</span>
-              ${snippet ? `<span class="command-result-excerpt">${highlight(snippet, terms)}</span>` : ""}
-            </a>
-          </li>`;
-        })
-        .join("");
-
-      return limited.length;
-    }
-
-    function filterFallback(terms) {
-      let visibleCount = 0;
-      for (const item of fallbackItems) {
-        const haystack = (item.dataset.searchText || item.textContent || "").toLocaleLowerCase();
-        const matches = terms.every((term) => haystack.includes(term));
-        item.hidden = !matches;
-        if (matches) visibleCount += 1;
-      }
-      return visibleCount;
     }
 
     function filterItems() {
@@ -213,27 +285,20 @@
 
       let visibleCount = 0;
 
-      if (index) {
-        if (terms.length) {
-          visibleCount = renderFromIndex(terms) || 0;
-        } else {
-          resultsList.innerHTML = fallbackHTML;
-          fallbackItems = [...resultsList.querySelectorAll("[data-command-item]")];
-          visibleCount = fallbackItems.length;
-        }
-      } else {
-        visibleCount = filterFallback(terms);
+      for (const item of items) {
+        const haystack = (item.dataset.searchText || item.textContent || "").toLocaleLowerCase();
+        const matches = terms.every((term) => haystack.includes(term));
+        item.hidden = !matches;
+        if (matches) visibleCount += 1;
       }
 
-      if (emptyMsg) {
-        emptyMsg.hidden = visibleCount > 0 || (!index && terms.length === 0);
-      }
-
+      if (emptyMsg) emptyMsg.hidden = visibleCount > 0;
       updateSelection(visibleCount > 0 ? 0 : -1);
     }
 
     function openDialog() {
       if (dialog.open) return;
+      loadFullTextIndex();
       if (typeof dialog.showModal === "function") {
         dialog.showModal();
       } else {
@@ -242,15 +307,6 @@
       input.value = "";
       filterItems();
       requestAnimationFrame(() => input.focus());
-
-      if (!index) {
-        loadIndex().then((loaded) => {
-          if (loaded) {
-            if (hint) hint.textContent = "支持全文检索标题、标签、摘要与正文 · 使用 ↑ ↓ 选择";
-            filterItems();
-          }
-        });
-      }
     }
 
     function closeDialog() {
@@ -263,18 +319,11 @@
       if (openBtn) openBtn.focus();
     }
 
-    if (openBtn) {
-      openBtn.addEventListener("click", openDialog);
-    }
-
-    if (closeBtn) {
-      closeBtn.addEventListener("click", closeDialog);
-    }
+    if (openBtn) openBtn.addEventListener("click", openDialog);
+    if (closeBtn) closeBtn.addEventListener("click", closeDialog);
 
     dialog.addEventListener("click", (event) => {
-      if (event.target === dialog) {
-        closeDialog();
-      }
+      if (event.target === dialog) closeDialog();
     });
 
     input.addEventListener("input", filterItems);
@@ -299,18 +348,11 @@
     });
 
     document.addEventListener("keydown", (event) => {
-      const isK = event.key.toLowerCase() === "k";
-      if ((event.metaKey || event.ctrlKey) && isK) {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
         event.preventDefault();
-        if (dialog.open) {
-          closeDialog();
-        } else {
-          openDialog();
-        }
-        return;
-      }
-
-      if (event.key === "Escape" && dialog.open) {
+        if (dialog.open) closeDialog();
+        else openDialog();
+      } else if (event.key === "Escape" && dialog.open) {
         event.preventDefault();
         closeDialog();
       }
@@ -318,219 +360,102 @@
   }
 
   /* ------------------------------------------------------------------------
-     3. Glass Card Cursor Spotlight
+     8. Floating Right Chapter / Article TOC Rail
      ------------------------------------------------------------------------ */
-  function initSpotlights() {
-    if (reducedMotion || window.matchMedia("(hover: none)").matches) return;
+  function initRail() {
+    const rail = document.querySelector("#rail");
+    const railList = document.querySelector("#rail-list");
+    const railCur = document.querySelector("#rail-cur");
+    const railAll = document.querySelector("#rail-all");
 
-    const cards = document.querySelectorAll("[data-spotlight]");
-    for (const card of cards) {
-      card.addEventListener("pointermove", (event) => {
-        const rect = card.getBoundingClientRect();
-        card.style.setProperty("--spot-x", `${event.clientX - rect.left}px`);
-        card.style.setProperty("--spot-y", `${event.clientY - rect.top}px`);
-        card.style.setProperty("--spot-opacity", "1");
-      });
+    if (!rail || !railList) return;
 
-      card.addEventListener("pointerleave", () => {
-        card.style.setProperty("--spot-opacity", "0");
-      });
-    }
-  }
+    let targets = [];
+    const articleBody = document.querySelector("#article-body");
 
-  /* ------------------------------------------------------------------------
-     4. Reading Progress Bar
-     ------------------------------------------------------------------------ */
-  function initReadingProgress() {
-    const fill = document.querySelector("#reading-progress-fill");
-    if (!fill) return;
-
-    let ticking = false;
-
-    function updateProgress() {
-      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-      const ratio = docHeight > 0 ? Math.min(1, Math.max(0, window.scrollY / docHeight)) : 0;
-      fill.style.width = `${(ratio * 100).toFixed(2)}%`;
-      ticking = false;
-    }
-
-    window.addEventListener(
-      "scroll",
-      () => {
-        if (!ticking) {
-          ticking = true;
-          requestAnimationFrame(updateProgress);
+    if (articleBody && document.body.classList.contains("is-post-page")) {
+      const headings = [...articleBody.querySelectorAll("h2, h3")];
+      const usedIds = new Set();
+      targets = headings.map((heading, index) => {
+        let id = heading.id && heading.id.trim();
+        if (!id) {
+          const slug = heading.textContent
+            .trim()
+            .toLocaleLowerCase()
+            .replace(/[^\p{L}\p{N}\u4e00-\u9fa5]+/gu, "-")
+            .replace(/^-+|-+$/g, "");
+          id = slug || `section-${index + 1}`;
         }
-      },
-      { passive: true }
-    );
+        let uniqueId = id;
+        let suffix = 2;
+        while (usedIds.has(uniqueId)) {
+          uniqueId = `${id}-${suffix}`;
+          suffix += 1;
+        }
+        usedIds.add(uniqueId);
+        heading.id = uniqueId;
+        return { el: heading, id: uniqueId, label: heading.textContent.trim() };
+      });
+    } else {
+      const chapters = [...document.querySelectorAll("[data-chapter]")];
+      targets = chapters.map((section, index) => {
+        if (!section.id) section.id = `chapter-${index + 1}`;
+        return { el: section, id: section.id, label: section.dataset.chapter };
+      });
+    }
 
-    updateProgress();
-  }
-
-  /* ------------------------------------------------------------------------
-     5. Article Table of Contents & Active Heading Highlight
-     ------------------------------------------------------------------------ */
-  function initTableOfContents() {
-    const tocList = document.querySelector("#table-of-contents");
-    const tocPanel = document.querySelector("#toc-panel");
-    const articleBody = document.querySelector(".article-body");
-    const postLayout = document.querySelector(".post-layout");
-
-    if (!tocList || !tocPanel || !articleBody) return;
-
-    const headings = [...articleBody.querySelectorAll("h2, h3")];
-    if (!headings.length) {
-      tocPanel.classList.add("is-empty");
-      if (postLayout) postLayout.classList.add("has-no-toc");
+    if (targets.length < 2) {
+      rail.hidden = true;
       return;
     }
 
-    const usedIds = new Set();
-    const linkMap = new Map();
+    rail.hidden = false;
+    if (railAll) railAll.textContent = String(targets.length).padStart(2, "0");
 
-    headings.forEach((heading, index) => {
-      let id = heading.id && heading.id.trim();
-      if (!id) {
-        const slug = heading.textContent
-          .trim()
-          .toLocaleLowerCase()
-          .replace(/[^\p{L}\p{N}\u4e00-\u9fa5]+/gu, "-")
-          .replace(/^-+|-+$/g, "");
-        id = slug || `section-${index + 1}`;
-      }
-
-      let uniqueId = id;
-      let suffix = 2;
-      while (usedIds.has(uniqueId)) {
-        uniqueId = `${id}-${suffix}`;
-        suffix += 1;
-      }
-      usedIds.add(uniqueId);
-      heading.id = uniqueId;
-
+    const itemNodes = targets.map((target) => {
       const li = document.createElement("li");
-      li.className = heading.tagName === "H3" ? "toc-item-h3" : "toc-item-h2";
+      li.className = "rail__item";
 
-      const link = document.createElement("a");
-      link.className = "toc-link";
-      link.href = `#${uniqueId}`;
-      link.textContent = heading.textContent.trim();
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "rail__btn";
+      btn.setAttribute("aria-label", target.label);
 
-      li.appendChild(link);
-      tocList.appendChild(li);
-      linkMap.set(uniqueId, link);
+      const name = document.createElement("span");
+      name.className = "rail__name mono";
+      name.textContent = target.label;
+
+      const dot = document.createElement("i");
+      dot.className = "rail__dot";
+      dot.setAttribute("aria-hidden", "true");
+
+      btn.appendChild(name);
+      btn.appendChild(dot);
+      btn.addEventListener("click", () => {
+        target.el.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "start" });
+      });
+
+      li.appendChild(btn);
+      railList.appendChild(li);
+      return li;
     });
 
-    function setActive(id) {
-      for (const [headingId, link] of linkMap.entries()) {
-        link.classList.toggle("is-active", headingId === id);
-      }
+    function setActive(activeIdx) {
+      itemNodes.forEach((node, idx) => {
+        node.classList.toggle("is-on", idx === activeIdx);
+      });
+      if (railCur) railCur.textContent = String(activeIdx + 1).padStart(2, "0");
     }
-
-    setActive(headings[0].id);
-
-    if ("IntersectionObserver" in window) {
-      const observer = new IntersectionObserver(
-        (entries) => {
-          const visible = entries
-            .filter((entry) => entry.isIntersecting)
-            .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
-
-          if (visible.length) {
-            setActive(visible[0].target.id);
-          }
-        },
-        {
-          rootMargin: "-96px 0px -65% 0px",
-          threshold: 0,
-        }
-      );
-
-      for (const heading of headings) {
-        observer.observe(heading);
-      }
-    }
-  }
-
-  /* ------------------------------------------------------------------------
-     6. Site Runtime Counter (live uptime, anniversary progress, visit timer)
-     ------------------------------------------------------------------------ */
-  function initSiteRuntime() {
-    const card = document.querySelector("[data-runtime-start]");
-    if (!card) return;
-
-    const start = new Date(card.dataset.runtimeStart).getTime();
-    if (Number.isNaN(start)) return;
-
-    const yearsEl = card.querySelector("[data-runtime-years]");
-    const daysEl = card.querySelector("[data-runtime-days]");
-    const hoursEl = card.querySelector("[data-runtime-hours]");
-    const minutesEl = card.querySelector("[data-runtime-minutes]");
-    const secondsEl = card.querySelector("[data-runtime-seconds]");
-    const progressEl = card.querySelector("[data-runtime-progress]");
-    const progressTrack = card.querySelector(".runtime-progress-track");
-    const remainingEl = card.querySelector("[data-runtime-remaining]");
-    const visitEl = document.querySelector("[data-visit-timer]");
-
-    const pad = (value) => String(value).padStart(2, "0");
-
-    function update() {
-      const now = Date.now();
-      const elapsed = Math.max(0, now - start);
-      const totalSeconds = Math.floor(elapsed / 1000);
-      const totalDays = Math.floor(totalSeconds / 86400);
-      const years = Math.floor(totalDays / 365);
-      const days = totalDays % 365;
-      const hours = Math.floor((totalSeconds % 86400) / 3600);
-      const minutes = Math.floor((totalSeconds % 3600) / 60);
-      const seconds = totalSeconds % 60;
-
-      if (yearsEl) yearsEl.textContent = years.toLocaleString("zh-CN");
-      if (daysEl) daysEl.textContent = days.toLocaleString("zh-CN");
-      if (hoursEl) hoursEl.textContent = pad(hours);
-      if (minutesEl) minutesEl.textContent = pad(minutes);
-      if (secondsEl) secondsEl.textContent = pad(seconds);
-
-      const yearMs = 365 * 86400 * 1000;
-      const progress = Math.min(100, Math.max(0, (elapsed / yearMs) * 100));
-      if (progressEl) progressEl.style.width = `${progress.toFixed(2)}%`;
-      if (progressTrack) {
-        progressTrack.setAttribute("aria-valuenow", Math.round(progress));
-      }
-      if (remainingEl) {
-        remainingEl.textContent =
-          elapsed >= yearMs
-            ? "已经满一周年了"
-            : `距一周年还有 ${Math.max(0, Math.ceil((yearMs - elapsed) / 86400000))} 天`;
-      }
-    }
-
-    update();
-    window.setInterval(update, 1000);
-
-    if (visitEl) {
-      const visitStart = Date.now();
-      const updateVisit = () => {
-        const total = Math.floor((Date.now() - visitStart) / 1000);
-        visitEl.textContent = `${pad(Math.floor(total / 60))}:${pad(total % 60)}`;
-      };
-      updateVisit();
-      window.setInterval(updateVisit, 1000);
-    }
-  }
-
-  /* ------------------------------------------------------------------------
-     7. Back to Top Button
-     ------------------------------------------------------------------------ */
-  function initBackToTop() {
-    const button = document.querySelector("#back-to-top");
-    if (!button) return;
 
     let ticking = false;
-
-    function updateVisibility() {
-      button.classList.toggle("is-visible", window.scrollY > 480);
+    function syncActive() {
+      const triggerY = window.scrollY + window.innerHeight * 0.34;
+      let activeIdx = 0;
+      for (let i = 0; i < targets.length; i += 1) {
+        const top = targets[i].el.getBoundingClientRect().top + window.scrollY;
+        if (top <= triggerY) activeIdx = i;
+      }
+      setActive(activeIdx);
       ticking = false;
     }
 
@@ -539,172 +464,77 @@
       () => {
         if (!ticking) {
           ticking = true;
-          requestAnimationFrame(updateVisibility);
+          requestAnimationFrame(syncActive);
         }
       },
       { passive: true }
     );
-
-    button.addEventListener("click", () => {
-      window.scrollTo({ top: 0, behavior: reducedMotion ? "auto" : "smooth" });
-    });
-
-    updateVisibility();
+    syncActive();
   }
 
   /* ------------------------------------------------------------------------
-     8. Theme Toggle (dark / light, persisted)
+     9. Post Reading Tools (Font Size & Copy Link)
      ------------------------------------------------------------------------ */
-  function initThemeToggle() {
-    const button = document.querySelector("#theme-toggle");
-    const root = document.documentElement;
-    const media = window.matchMedia("(prefers-color-scheme: light)");
-    const themeColor = document.querySelector('meta[name="theme-color"]');
-
-    function currentTheme() {
-      return root.dataset.theme === "light" ? "light" : "dark";
-    }
-
-    function applyTheme(theme) {
-      root.dataset.theme = theme;
-      if (themeColor) themeColor.setAttribute("content", theme === "light" ? "#eef2f9" : "#06080f");
-      if (button) {
-        button.textContent = theme === "light" ? "☀" : "☾";
-        button.setAttribute("aria-label", theme === "light" ? "切换到深色主题" : "切换到浅色主题");
-        button.setAttribute("title", theme === "light" ? "切换到深色主题" : "切换到浅色主题");
+  function initPostTools() {
+    const sizeButtons = [...document.querySelectorAll("[data-font-size]")];
+    if (sizeButtons.length) {
+      function applySize(size) {
+        if (size === "large" || size === "xlarge") {
+          document.documentElement.dataset.fontSize = size;
+        } else {
+          delete document.documentElement.dataset.fontSize;
+        }
+        for (const btn of sizeButtons) {
+          btn.classList.toggle("is-active", (btn.dataset.fontSize || "small") === size);
+        }
       }
-      document.querySelectorAll("iframe.utterances").forEach((frame) => {
-        try {
-          frame.contentWindow.postMessage({ type: "set-theme", value: theme === "light" ? "github-light" : "github-dark" }, "*");
-        } catch (e) {}
-      });
+
+      const initial = document.documentElement.dataset.fontSize || "small";
+      applySize(initial);
+
+      for (const btn of sizeButtons) {
+        btn.addEventListener("click", () => {
+          const next = btn.dataset.fontSize || "small";
+          applySize(next);
+          try {
+            localStorage.setItem("fontSize", next);
+          } catch (e) {}
+        });
+      }
     }
 
-    applyTheme(currentTheme());
-
-    if (button) {
-      button.addEventListener("click", () => {
-        const next = currentTheme() === "light" ? "dark" : "light";
+    const copyBtn = document.querySelector("[data-copy-link]");
+    if (copyBtn) {
+      copyBtn.addEventListener("click", async () => {
         try {
-          localStorage.setItem("theme", next);
-        } catch (e) {}
-        applyTheme(next);
-      });
-    }
-
-    if (media && media.addEventListener) {
-      media.addEventListener("change", () => {
-        let stored = null;
-        try {
-          stored = localStorage.getItem("theme");
-        } catch (e) {}
-        if (!stored) applyTheme(media.matches ? "light" : "dark");
+          await navigator.clipboard.writeText(window.location.href);
+          showToast("链接已复制");
+        } catch (e) {
+          showToast("请手动复制地址栏链接");
+        }
       });
     }
   }
 
   /* ------------------------------------------------------------------------
-     9. Reading Font Size Preference
-     ------------------------------------------------------------------------ */
-  function initFontSizePreference() {
-    const buttons = [...document.querySelectorAll("[data-font-size]")];
-    if (!buttons.length) return;
-    const root = document.documentElement;
-
-    function apply(size) {
-      if (size === "large" || size === "xlarge") {
-        root.dataset.fontSize = size;
-      } else {
-        delete root.dataset.fontSize;
-      }
-      buttons.forEach((button) => {
-        button.classList.toggle("is-active", (button.dataset.fontSize || "small") === size);
-      });
-    }
-
-    let stored = "small";
-    try {
-      stored = localStorage.getItem("fontSize") || "small";
-    } catch (e) {}
-    apply(stored);
-
-    buttons.forEach((button) => {
-      button.addEventListener("click", () => {
-        const size = button.dataset.fontSize || "small";
-        try {
-          localStorage.setItem("fontSize", size);
-        } catch (e) {}
-        apply(size);
-      });
-    });
-  }
-
-  /* ------------------------------------------------------------------------
-     10. Copy Link & Share
-     ------------------------------------------------------------------------ */
-  function initShareTools() {
-    const copyButton = document.querySelector("[data-copy-link]");
-    if (!copyButton) return;
-    const original = copyButton.textContent;
-
-    async function copyText(text) {
-      if (navigator.clipboard && window.isSecureContext) {
-        await navigator.clipboard.writeText(text);
-        return;
-      }
-      const field = document.createElement("textarea");
-      field.value = text;
-      field.setAttribute("readonly", "");
-      field.style.position = "fixed";
-      field.style.opacity = "0";
-      document.body.appendChild(field);
-      field.select();
-      document.execCommand("copy");
-      field.remove();
-    }
-
-    copyButton.addEventListener("click", async () => {
-      try {
-        await copyText(window.location.href);
-        copyButton.textContent = "已复制 ✓";
-      } catch (e) {
-        copyButton.textContent = "复制失败";
-      }
-      window.setTimeout(() => {
-        copyButton.textContent = original;
-      }, 1800);
-    });
-  }
-
-  /* ------------------------------------------------------------------------
-     11. Utterances Comments (lazy load on scroll)
+     10. Utterances Comments (Lazy Loaded & Theme Synced)
      ------------------------------------------------------------------------ */
   function initComments() {
     const container = document.querySelector("[data-comments]");
     if (!container) return;
 
-    const repo = container.dataset.repo;
-    const issueTerm = container.dataset.issueTerm || "pathname";
-    const label = container.dataset.label || "comment";
-    if (!repo) return;
-
-    let loaded = false;
-
-    function loadComments() {
-      if (loaded) return;
-      loaded = true;
+    function mount() {
+      if (container.dataset.loaded === "true") return;
+      container.dataset.loaded = "true";
       const script = document.createElement("script");
       script.src = "https://utteranc.es/client.js";
-      script.setAttribute("repo", repo);
-      script.setAttribute("issue-term", issueTerm);
-      script.setAttribute("label", label);
-      script.setAttribute("theme", document.documentElement.dataset.theme === "light" ? "github-light" : "github-dark");
-      script.setAttribute("crossorigin", "anonymous");
       script.async = true;
-      script.onerror = () => {
-        const fallback = container.querySelector(".comments-fallback");
-        if (fallback) fallback.textContent = "评论暂时加载失败，请稍后刷新重试。";
-      };
+      script.crossOrigin = "anonymous";
+      script.setAttribute("repo", container.dataset.repo || "");
+      script.setAttribute("issue-term", container.dataset.issueTerm || "pathname");
+      if (container.dataset.label) script.setAttribute("label", container.dataset.label);
+      const isDark = document.documentElement.dataset.theme === "dark";
+      script.setAttribute("theme", isDark ? "github-dark" : "github-light");
       container.innerHTML = "";
       container.appendChild(script);
     }
@@ -713,27 +543,86 @@
       const observer = new IntersectionObserver(
         (entries) => {
           if (entries.some((entry) => entry.isIntersecting)) {
+            mount();
             observer.disconnect();
-            loadComments();
           }
         },
-        { rootMargin: "200px 0px" }
+        { rootMargin: "240px 0px" }
       );
       observer.observe(container);
     } else {
-      loadComments();
+      mount();
     }
   }
 
+  /* ------------------------------------------------------------------------
+     11. Site Uptime Counter & Visit Timer
+     ------------------------------------------------------------------------ */
+  function initUptime() {
+    const section = document.querySelector("[data-runtime-start]");
+    if (!section) return;
+
+    const startMs = Date.parse(section.dataset.runtimeStart);
+    if (Number.isNaN(startMs)) return;
+
+    const elYears = section.querySelector("[data-runtime-years]");
+    const elDays = section.querySelector("[data-runtime-days]");
+    const elHours = section.querySelector("[data-runtime-hours]");
+    const elMins = section.querySelector("[data-runtime-minutes]");
+    const elSecs = section.querySelector("[data-runtime-seconds]");
+    const elVisit = section.querySelector("[data-visit-timer]");
+    const elProg = section.querySelector("[data-runtime-progress]");
+    const elRem = section.querySelector("[data-runtime-remaining]");
+    const track = section.querySelector(".uptime__track");
+    const visitStart = Date.now();
+
+    function pad(n) {
+      return String(n).padStart(2, "0");
+    }
+
+    function tick() {
+      const now = Date.now();
+      const elapsedSec = Math.max(0, Math.floor((now - startMs) / 1000));
+      const totalDays = Math.floor(elapsedSec / 86400);
+      const years = Math.floor(totalDays / 365);
+      const days = totalDays % 365;
+      const hours = Math.floor((elapsedSec % 86400) / 3600);
+      const mins = Math.floor((elapsedSec % 3600) / 60);
+      const secs = elapsedSec % 60;
+
+      if (elYears) elYears.textContent = String(years);
+      if (elDays) elDays.textContent = String(days);
+      if (elHours) elHours.textContent = pad(hours);
+      if (elMins) elMins.textContent = pad(mins);
+      if (elSecs) elSecs.textContent = pad(secs);
+
+      const visitSec = Math.max(0, Math.floor((now - visitStart) / 1000));
+      if (elVisit) {
+        elVisit.textContent = `${pad(Math.floor(visitSec / 60))}:${pad(visitSec % 60)}`;
+      }
+
+      const yearSpanSec = 365 * 86400;
+      const cycleSec = elapsedSec % yearSpanSec;
+      const pct = Math.min(100, (cycleSec / yearSpanSec) * 100);
+      const daysLeft = Math.max(0, Math.ceil((yearSpanSec - cycleSec) / 86400));
+      if (elProg) elProg.style.width = `${pct.toFixed(2)}%`;
+      if (track) track.setAttribute("aria-valuenow", String(Math.round(pct)));
+      if (elRem) elRem.textContent = `${pct.toFixed(1)}% · 距下个周年约 ${daysLeft} 天`;
+    }
+
+    tick();
+    setInterval(tick, 1000);
+  }
+
+  initNavAndProgress();
+  initClock();
+  initThemeToggle();
+  initReveals();
+  initButtonFills();
   initCategoryFilter();
   initCommandPalette();
-  initThemeToggle();
-  initFontSizePreference();
-  initShareTools();
+  initRail();
+  initPostTools();
   initComments();
-  initSpotlights();
-  initReadingProgress();
-  initTableOfContents();
-  initSiteRuntime();
-  initBackToTop();
+  initUptime();
 })();

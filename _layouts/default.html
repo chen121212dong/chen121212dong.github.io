@@ -1,182 +1,162 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="{{ site.lang | default: 'zh-CN' }}">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#06080f">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f3f1ec">
 {% assign page_description = page.description | default: page.excerpt | default: site.description | strip_html | normalize_whitespace %}
-<title>{% if page.title %}{{ page.title | escape }} · {% endif %}{{ site.title | escape }}</title>
+<title>{% if page.title %}{{ page.title | escape }} — {% endif %}{{ site.title | escape }}</title>
 <meta name="description" content="{{ page_description | escape }}">
+<meta name="author" content="{{ site.author | escape }}">
 <meta property="og:type" content="{% if page.layout == 'post' %}article{% else %}website{% endif %}">
-<meta property="og:title" content="{% if page.title %}{{ page.title | escape }} · {% endif %}{{ site.title | escape }}">
+<meta property="og:site_name" content="{{ site.title | escape }}">
+<meta property="og:title" content="{% if page.title %}{{ page.title | escape }} — {% endif %}{{ site.title | escape }}">
 <meta property="og:description" content="{{ page_description | escape }}">
 <meta property="og:url" content="{{ page.url | absolute_url }}">
-<link rel="canonical" href="{{ page.url | absolute_url }}">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="{% if page.title %}{{ page.title | escape }} · {% endif %}{{ site.title | escape }}">
-<meta name="twitter:description" content="{{ page_description | escape }}">
 <meta property="og:image" content="{{ '/assets/og-default.png' | absolute_url }}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{% if page.title %}{{ page.title | escape }} — {% endif %}{{ site.title | escape }}">
+<meta name="twitter:description" content="{{ page_description | escape }}">
 <meta name="twitter:image" content="{{ '/assets/og-default.png' | absolute_url }}">
+<link rel="canonical" href="{{ page.url | absolute_url }}">
 <link rel="alternate" type="application/atom+xml" title="{{ site.title | escape }}" href="{{ '/feed.xml' | relative_url }}">
 <link rel="icon" type="image/svg+xml" href="{{ '/assets/favicon.svg' | relative_url }}">
 <script>
   (function () {
     try {
       var stored = localStorage.getItem("theme");
-      var theme = stored === "light" || stored === "dark" ? stored : (window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+      var theme = stored === "dark" || stored === "light" ? stored : "light";
       document.documentElement.dataset.theme = theme;
       var size = localStorage.getItem("fontSize");
       if (size === "large" || size === "xlarge") document.documentElement.dataset.fontSize = size;
     } catch (e) {}
   })();
 </script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..500;1,6..72,300..500&family=Noto+Serif+SC:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="{{ '/assets/css/style.css' | relative_url }}">
 <script src="{{ '/assets/js/blog.js' | relative_url }}" defer></script>
 </head>
-<body class="{% if page.layout == 'post' %}is-post-page{% endif %}">
-<div class="ambient" aria-hidden="true">
-  <span class="orb orb-cyan"></span>
-  <span class="orb orb-indigo"></span>
-  <span class="orb orb-amber"></span>
-</div>
-<div class="reading-progress" aria-hidden="true"><span id="reading-progress-fill"></span></div>
-<a class="skip-link" href="#main-content">跳到正文</a>
+<body class="{% if page.layout == 'post' %}is-post-page{% elsif page.url == '/' %}is-home-page{% else %}is-sub-page{% endif %}">
+<div class="grain" aria-hidden="true"></div>
+<a class="skip-link" href="#top">跳到正文</a>
 
-<header class="site-header glass-l1">
-  <a class="brand" href="{{ '/' | relative_url }}" aria-label="{{ site.title | escape }} 首页">
-    <span class="brand-mark" aria-hidden="true">屿</span>
-    <span class="brand-text">{{ site.title | escape }}</span>
+<aside class="rail" id="rail" aria-label="页面目录" hidden>
+  <span class="rail__num mono" aria-hidden="true"><b id="rail-cur">01</b><i>/</i><em id="rail-all">01</em></span>
+  <ol class="rail__list" id="rail-list"></ol>
+</aside>
+
+<header class="nav" id="nav">
+  <a class="nav__name" href="{{ '/' | relative_url }}" aria-label="{{ site.title | escape }} 首页">
+    <span class="nav__mark" aria-hidden="true">屿</span>
+    <span>{{ site.title | escape }}</span>
   </a>
-  <nav class="site-nav" aria-label="主导航">
-    <a href="{{ '/' | relative_url }}"{% if page.url == '/' %} aria-current="page"{% endif %}>首页</a>
-    <a href="{{ '/' | relative_url }}#articles">文章</a>
-    <a href="{{ '/archive/' | relative_url }}"{% if page.url == '/archive/' %} aria-current="page"{% endif %}>归档</a>
-    <a href="{{ '/tags/' | relative_url }}"{% if page.url == '/tags/' %} aria-current="page"{% endif %}>标签</a>
-    <a href="{{ '/friends/' | relative_url }}"{% if page.url == '/friends/' %} aria-current="page"{% endif %}>友链</a>
-    <a href="{{ '/about/' | relative_url }}"{% if page.url == '/about/' %} aria-current="page"{% endif %}>关于</a>
+  <nav class="nav__links mono" aria-label="主导航">
+    <a href="{{ '/' | relative_url }}#articles" class="link"{% if page.url == '/' %} aria-current="page"{% endif %}>文章</a>
+    <a href="{{ '/archive/' | relative_url }}" class="link"{% if page.url == '/archive/' %} aria-current="page"{% endif %}>归档</a>
+    <a href="{{ '/tags/' | relative_url }}" class="link"{% if page.url == '/tags/' %} aria-current="page"{% endif %}>标签</a>
+    <a href="{{ '/friends/' | relative_url }}" class="link"{% if page.url == '/friends/' %} aria-current="page"{% endif %}>友链</a>
+    <a href="{{ '/about/' | relative_url }}" class="link"{% if page.url == '/about/' %} aria-current="page"{% endif %}>关于</a>
+    <button class="nav__search link" id="open-search" type="button" aria-haspopup="dialog" aria-controls="search-dialog">搜索 <kbd>⌘K</kbd></button>
+    <button class="nav__theme" id="theme-toggle" type="button" aria-label="切换纸墨日夜模式" title="切换纸墨日夜模式">☾</button>
+    <span class="nav__clock" id="clock" aria-hidden="true">UTC+8 --:--</span>
   </nav>
-  <div class="header-actions">
-    <button class="theme-toggle glass-l1" id="theme-toggle" type="button" aria-label="切换浅色或深色主题" title="切换浅色或深色主题">☾</button>
-    <button class="search-trigger glass-l1" id="open-search" type="button" aria-haspopup="dialog" aria-controls="search-dialog">
-      <span class="search-icon" aria-hidden="true">⌕</span>
-      <span class="search-label">搜索</span>
-      <kbd>⌘ K</kbd>
-    </button>
-  </div>
+  <i class="progress" id="progress" aria-hidden="true"></i>
 </header>
 
-<main id="main-content">{{ content }}</main>
+<main id="top">{{ content }}</main>
 
-<footer class="site-footer">
+<footer class="foot" id="foot">
   {% assign runtime_start = "2026-12-16T10:38:01+08:00" | date: "%s" | plus: 0 %}
   {% assign runtime_now = site.time | date: "%s" | plus: 0 %}
   {% assign runtime_days = runtime_now | minus: runtime_start | divided_by: 86400 %}
   {% if runtime_days < 0 %}{% assign runtime_days = 0 %}{% endif %}
   {% assign runtime_years = runtime_days | divided_by: 365 %}
   {% assign runtime_day_rest = runtime_days | modulo: 365 %}
-  <section class="runtime-card glass-l2" aria-labelledby="runtime-title" data-runtime-start="2026-12-16T10:38:01+08:00">
-    <div class="runtime-head">
-      <p class="eyebrow" id="runtime-title">SITE UPTIME · 运行记录</p>
-      <dl class="runtime-stats">
-        <div class="runtime-stat">
-          <dt>文章</dt>
-          <dd>{{ site.posts | size }} 篇</dd>
-        </div>
-        <div class="runtime-stat">
-          <dt>最近更新</dt>
-          <dd>{{ site.posts.first.date | date: '%Y-%m-%d' }}</dd>
-        </div>
-        <div class="runtime-stat">
-          <dt>本次停留</dt>
-          <dd data-visit-timer>00:00</dd>
-        </div>
-      </dl>
-    </div>
-    <p class="runtime-label">本站已运行</p>
-    <div class="runtime-clock" role="timer" aria-live="off">
-      <span class="runtime-seg">
-        <span class="runtime-num" data-runtime-years>{{ runtime_years }}</span>
-        <span class="runtime-unit">年</span>
-      </span>
-      <span class="runtime-seg">
-        <span class="runtime-num" data-runtime-days>{{ runtime_day_rest }}</span>
-        <span class="runtime-unit">天</span>
-      </span>
-      <span class="runtime-seg">
-        <span class="runtime-num" data-runtime-hours>00</span>
-        <span class="runtime-unit">时</span>
-      </span>
-      <span class="runtime-seg">
-        <span class="runtime-num" data-runtime-minutes>00</span>
-        <span class="runtime-unit">分</span>
-      </span>
-      <span class="runtime-seg">
-        <span class="runtime-num" data-runtime-seconds>00</span>
-        <span class="runtime-unit">秒</span>
+
+  <section class="uptime rule is-in" aria-labelledby="runtime-title" data-runtime-start="2026-12-16T10:38:01+08:00">
+    <div class="uptime__top mono">
+      <span class="label" id="runtime-title"><i class="label__stroke" aria-hidden="true"></i>运行记录 · SITE UPTIME</span>
+      <span class="uptime__meta">
+        <span>文章 {{ site.posts | size }} 篇</span>
+        <i>·</i>
+        <span>更新于 {{ site.posts.first.date | date: '%Y.%m.%d' }}</span>
+        <i>·</i>
+        <span>本次停留 <b data-visit-timer>00:00</b></span>
       </span>
     </div>
-    <p class="runtime-since">自 <time datetime="2026-12-16T10:38:01+08:00">2026 年 12 月 16 日</time> 起，这座小岛一直在亮着。</p>
-    <div class="runtime-progress">
-      <div class="runtime-progress-head">
-        <span>第一周年进度</span>
-        <span data-runtime-remaining>—</span>
+    <div class="uptime__body">
+      <div class="uptime__clock" role="timer" aria-live="off">
+        <span class="uptime__seg"><b data-runtime-years>{{ runtime_years }}</b><em>年</em></span>
+        <span class="uptime__seg"><b data-runtime-days>{{ runtime_day_rest }}</b><em>天</em></span>
+        <span class="uptime__seg"><b data-runtime-hours>00</b><em>时</em></span>
+        <span class="uptime__seg"><b data-runtime-minutes>00</b><em>分</em></span>
+        <span class="uptime__seg"><b data-runtime-seconds>00</b><em>秒</em></span>
       </div>
-      <div class="runtime-progress-track" role="progressbar" aria-label="距离开站一周年" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-        <span class="runtime-progress-fill" data-runtime-progress></span>
+      <div class="uptime__anniv">
+        <div class="uptime__anniv-head mono">
+          <span>自 2026.12.16 起 · 周年进度</span>
+          <span data-runtime-remaining>—</span>
+        </div>
+        <div class="uptime__track" role="progressbar" aria-label="距离开站一周年" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <i data-runtime-progress></i>
+        </div>
       </div>
     </div>
   </section>
-  <div class="footer-card glass-l1">
-    <div class="footer-brand">
-      <span class="brand-mark" aria-hidden="true">屿</span>
-      <div>
-        <p class="footer-title">{{ site.title | escape }}</p>
-        <p class="footer-note">用好奇心记录，用时间打磨。</p>
-      </div>
-    </div>
-    <div class="footer-links">
-      <a href="https://github.com/chen121212dong" target="_blank" rel="me noopener noreferrer">GitHub ↗</a>
-      <a href="{{ '/feed.xml' | relative_url }}">RSS / Atom</a>
-      <a href="{{ '/tags/' | relative_url }}">标签</a>
-      <a href="{{ '/friends/' | relative_url }}">友链</a>
-      <a href="{{ '/archive/' | relative_url }}">全部归档</a>
-    </div>
+
+  <div class="foot__rule rule is-in"></div>
+  <p class="foot__quote">微光虽小，亦照前路。</p>
+  <div class="foot__seal" aria-hidden="true">
+    <svg viewBox="0 0 240 64" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M18 46 Q 58 28, 96 42 T 174 38 T 224 44" stroke-width="1" opacity="0.35"/>
+      <path d="M46 42 Q 78 16, 118 39" stroke-width="1.15" opacity="0.55"/>
+      <path d="M108 40 Q 144 10, 186 40" stroke-width="1.15" opacity="0.7"/>
+      <circle cx="154" cy="18" r="5" stroke-width="1" opacity="0.65"/>
+      <line x1="12" y1="50" x2="228" y2="50" stroke-width="0.7" opacity="0.22"/>
+    </svg>
   </div>
-  <div class="footer-bottom">
+  <div class="foot__row mono">
     <span>© {{ site.time | date: '%Y' }} {{ site.title | escape }} · {{ site.author | escape }}</span>
-    <span>Built with Jekyll &amp; GitHub Pages</span>
+    <span class="foot__motto"><em>Keep tinkering, keep writing.</em>保持好奇，慢慢记录。</span>
+    <span class="foot__actions">
+      <a href="https://github.com/chen121212dong" class="link" target="_blank" rel="me noopener noreferrer">GitHub<i>↗</i></a>
+      <a href="{{ '/feed.xml' | relative_url }}" class="link">RSS<i>↗</i></a>
+      <a href="#top" class="link">回到顶部 ↑</a>
+    </span>
   </div>
 </footer>
-<button class="back-to-top glass-l1" id="back-to-top" type="button" aria-label="回到顶部">↑</button>
 
-<dialog class="search-dialog" id="search-dialog" aria-labelledby="search-title">
-  <div class="search-dialog-inner glass-l3">
-    <div class="search-dialog-heading">
+<dialog class="search-dialog" id="search-dialog" aria-labelledby="search-title" data-search-index="{{ '/search.json' | relative_url }}">
+  <div class="search-dialog__inner">
+    <div class="search-dialog__head">
       <div>
-        <p class="eyebrow">COMMAND PALETTE</p>
+        <span class="label mono">检索 · INDEX</span>
         <h2 id="search-title">搜索文章</h2>
       </div>
-      <button class="dialog-close" id="close-search" type="button" aria-label="关闭搜索">Esc</button>
+      <button class="dialog-close mono" id="close-search" type="button" aria-label="关闭搜索">ESC</button>
     </div>
-    <label class="visually-hidden" for="command-search">输入文章标题或关键词</label>
+    <label class="visually-hidden" for="command-search">输入标题、分类、标签或正文关键词</label>
     <div class="command-input-wrap">
-      <span class="command-input-icon" aria-hidden="true">⌕</span>
-      <input class="command-input" id="command-search" type="search" placeholder="输入标题、分类、标签或摘要关键词……" autocomplete="off">
+      <input class="command-input" id="command-search" type="search" placeholder="输入标题、标签或正文关键词……" autocomplete="off">
     </div>
-    <p class="search-hint" id="command-hint">支持实时检索标题、分类、标签与摘要 · 使用 ↑ ↓ 选择</p>
+    <p class="search-hint mono" id="command-hint">支持全文检索 · ↑ ↓ 选择 · ENTER 打开</p>
     <ul class="command-results" id="command-results">
-      {% for post in site.posts limit: 50 %}
+      {% for post in site.posts limit: 60 %}
       {% assign search_text = post.title | append: ' ' | append: post.excerpt | append: ' ' | append: post.categories | append: ' ' | append: post.tags | strip_html | normalize_whitespace %}
-      <li data-command-item data-search-text="{{ search_text | escape }}">
+      <li data-command-item data-url="{{ post.url | relative_url }}" data-search-text="{{ search_text | escape }}">
         <a href="{{ post.url | relative_url }}">
           <span class="command-result-title">{{ post.title | escape }}</span>
-          <span class="command-result-meta">{{ post.date | date: '%Y-%m-%d' }} · {{ post.categories | join: ' / ' | escape }}</span>
+          <span class="command-result-meta mono">{{ post.date | date: '%Y.%m.%d' }} · {{ post.categories | join: ' / ' | escape }}</span>
         </a>
       </li>
       {% endfor %}
     </ul>
-    <p class="command-empty" id="command-empty" hidden>没有找到匹配的文章，试试换个关键词。</p>
+    <p class="command-empty" id="command-empty" hidden>没有找到匹配的手记，换个关键词试试。</p>
   </div>
 </dialog>
+
+<div class="toast mono" id="toast" role="status" aria-live="polite"></div>
 </body>
 </html>

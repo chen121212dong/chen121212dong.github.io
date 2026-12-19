@@ -4,31 +4,34 @@ title: 文章归档
 permalink: /archive/
 ---
 
-<section class="page-hero">
-  <p class="section-kicker"><span class="kicker-line"></span> COMPLETE ARCHIVE</p>
-  <h1>文章归档</h1>
-  <p class="page-intro">按发布时间浏览「{{ site.title | escape }}」的全部 {{ site.posts.size }} 篇记录。</p>
+<section class="sub-hero">
+  <span class="label mono"><i class="label__stroke" aria-hidden="true"></i>归档 · ARCHIVE</span>
+  <h1 class="sub-hero__title">文章归档</h1>
+  <p class="sub-hero__lead">按发布时间翻阅「{{ site.title | escape }}」的全部 {{ site.posts.size }} 篇手记。</p>
 </section>
 
-<div class="archive-timeline">
+<div class="archive-wrap">
   {% assign posts_by_year = site.posts | group_by_exp: "post", "post.date | date: '%Y'" %}
   {% for year in posts_by_year %}
-  <section class="archive-year glass-card glass-l2" data-spotlight>
-    <div class="archive-year-header">
-      <h2>{{ year.name }}</h2>
-      <span class="archive-year-count">{{ year.items.size }} 篇</span>
+  <section class="archive-year" data-chapter="{{ year.name }}">
+    <div class="rule is-in"></div>
+    <div class="archive-year__grid">
+      <div class="archive-year__label">
+        <h2>{{ year.name }}</h2>
+        <span class="mono">{{ year.items.size }} 篇记录</span>
+      </div>
+      <ul class="rows rows--archive">
+        {% for post in year.items %}
+        <li class="rule is-in">
+          <a class="archive-row" href="{{ post.url | relative_url }}">
+            <time class="mono" datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: '%m.%d' }}</time>
+            <span class="archive-row__title">{{ post.title | escape }}</span>
+            <span class="archive-row__cat mono">{{ post.categories | first | default: '随笔' | escape }} <i>↗</i></span>
+          </a>
+        </li>
+        {% endfor %}
+      </ul>
     </div>
-    <ul class="archive-list">
-      {% for post in year.items %}
-      <li>
-        <a class="archive-item" href="{{ post.url | relative_url }}">
-          <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: '%m.%d' }}</time>
-          <span class="archive-item-title">{{ post.title | escape }}</span>
-          <span class="category-label">{{ post.categories | first | default: '随笔' | escape }}</span>
-        </a>
-      </li>
-      {% endfor %}
-    </ul>
   </section>
   {% endfor %}
 </div>

@@ -2,81 +2,97 @@
 layout: default
 ---
 {% include reading-time.html content=content %}
-<div class="post-layout">
-  <article class="post-content">
-    <a class="glass-back" href="{{ '/' | relative_url }}#articles"><span aria-hidden="true">←</span> 返回文章列表</a>
-    <header class="post-header">
-      <span class="category-label">{{ page.categories | first | default: '随笔' | escape }}</span>
-      <h1>{{ page.title | escape }}</h1>
-      {% if page.description %}<p class="post-deck">{{ page.description | escape }}</p>{% endif %}
-      <div class="post-meta">
-        <time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: '%Y年%m月%d日' }}</time>
-        <span class="meta-dot"></span>
-        <span>{{ reading_minutes }} 分钟阅读</span>
-        {% if page.tags.size > 0 %}
-        <span class="meta-dot"></span>
-        <span class="post-tags">{% for tag in page.tags %}{% assign tag_id = tag | replace: ' ', '-' | downcase %}<a class="tag-pill" href="{{ '/tags/' | relative_url }}#tag-{{ tag_id }}"># {{ tag | escape }}</a>{% endfor %}</span>
-        {% endif %}
-      </div>
-    </header>
-    <div class="post-tools" aria-label="阅读与分享工具">
+
+<article class="post-page">
+  <header class="post-head">
+    <div class="post-head__top mono">
+      <a class="link" href="{{ '/' | relative_url }}#articles"><i>←</i> 返回文章列表</a>
+      <span class="post-head__cat">{{ page.categories | first | default: '随笔' | escape }}</span>
+    </div>
+    <h1 class="post-head__title">{{ page.title | escape }}</h1>
+    {% if page.description %}<p class="post-head__deck">{{ page.description | escape }}</p>{% endif %}
+    <div class="post-head__meta mono">
+      <time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: '%Y.%m.%d' }}</time>
+      <span class="meta-sep">·</span>
+      <span>约 {{ reading_minutes }} 分钟阅读</span>
+      {% if page.tags.size > 0 %}
+      <span class="meta-sep">·</span>
+      <span class="post-tags">{% for tag in page.tags %}{% assign tag_id = tag | replace: ' ', '-' | downcase %}<a class="tag-pill link" href="{{ '/tags/' | relative_url }}#tag-{{ tag_id }}"># {{ tag | escape }}</a>{% endfor %}</span>
+      {% endif %}
+    </div>
+    <div class="post-tools mono" aria-label="阅读与分享工具">
       <div class="post-tool-group" role="group" aria-label="正文字号">
         <span class="post-tool-label">字号</span>
         <button class="post-tool-button" type="button" data-font-size="small">标准</button>
         <button class="post-tool-button" type="button" data-font-size="large">大</button>
         <button class="post-tool-button" type="button" data-font-size="xlarge">特大</button>
       </div>
-      <button class="share-button" type="button" data-copy-link>复制链接</button>
-      <a class="share-button" data-share-x href="https://twitter.com/intent/tweet?url={{ page.url | absolute_url | uri_escape }}&amp;text={{ page.title | uri_escape }}" target="_blank" rel="noopener noreferrer">分享到 X ↗</a>
-    </div>
-    <div class="article-body">{{ content }}</div>
-    {% assign related_entries = "" | split: "," %}
-    {% for candidate in site.posts %}
-      {% if candidate.url != page.url %}
-        {% assign shared_tags = 0 %}
-        {% for tag in page.tags %}{% if candidate.tags contains tag %}{% assign shared_tags = shared_tags | plus: 1 %}{% endif %}{% endfor %}
-        {% assign same_category = false %}
-        {% for category in page.categories %}{% if candidate.categories contains category %}{% assign same_category = true %}{% endif %}{% endfor %}
-        {% if shared_tags > 0 or same_category %}
-          {% capture related_key %}{{ shared_tags }}-{{ candidate.date | date: "%Y%m%d%H%M%S" }}{% endcapture %}
-          {% capture related_html %}<li><a href="{{ candidate.url | relative_url }}"><span>{{ candidate.title | escape }}</span><time datetime="{{ candidate.date | date_to_xmlschema }}">{{ candidate.date | date: '%Y.%m.%d' }}</time></a></li>{% endcapture %}
-          {% capture related_entry %}{{ related_key }}|||{{ related_html }}{% endcapture %}
-          {% assign related_entry_array = related_entry | split: "," %}
-          {% assign related_entries = related_entries | concat: related_entry_array %}
-        {% endif %}
-      {% endif %}
-    {% endfor %}
-    {% if related_entries.size > 0 %}
-    {% assign sorted_entries = related_entries | sort | reverse %}
-    <section class="related-posts" aria-labelledby="related-title">
-      <h2 id="related-title">相关文章</h2>
-      <ul class="related-list">
-        {% assign shown = 0 %}
-        {% for entry in sorted_entries %}
-          {% if shown < 3 %}
-            {% assign entry_parts = entry | split: "|||" %}
-            {{ entry_parts[1] }}
-            {% assign shown = shown | plus: 1 %}
-          {% endif %}
-        {% endfor %}
-      </ul>
-    </section>
-    {% endif %}
-    <nav class="post-navigation" aria-label="文章导航">
-      {% if page.previous %}<a href="{{ page.previous.url | relative_url }}"><span>上一篇</span>{{ page.previous.title | escape }}</a>{% endif %}
-      {% if page.next %}<a class="next-post" href="{{ page.next.url | relative_url }}"><span>下一篇</span>{{ page.next.title | escape }}</a>{% endif %}
-    </nav>
-    {% if site.comments and site.comments.provider == "utterances" and site.comments.repo %}
-    <section class="comments-section" aria-labelledby="comments-title">
-      <h2 id="comments-title">评论区</h2>
-      <p class="comments-note">评论由 GitHub Issues 提供，登录 GitHub 后即可留言。</p>
-      <div class="comments-container" data-comments data-repo="{{ site.comments.repo | escape }}" data-issue-term="{{ site.comments.issue_term | default: 'pathname' | escape }}" data-label="{{ site.comments.label | default: 'comment' | escape }}" data-theme="{{ site.comments.theme | default: 'preferred-color-scheme' | escape }}">
-        <p class="comments-fallback">评论加载中……</p>
+      <div class="post-tool-actions">
+        <button class="link" type="button" data-copy-link>复制链接</button>
       </div>
-    </section>
+    </div>
+    <div class="rule is-in"></div>
+  </header>
+
+  <div class="post-body-wrap">
+    <div class="article-body" id="article-body">{{ content }}</div>
+  </div>
+
+  {% assign related_entries = "" | split: "," %}
+  {% for candidate in site.posts %}
+    {% if candidate.url != page.url %}
+      {% assign shared_tags = 0 %}
+      {% for tag in page.tags %}{% if candidate.tags contains tag %}{% assign shared_tags = shared_tags | plus: 1 %}{% endif %}{% endfor %}
+      {% assign same_category = false %}
+      {% for category in page.categories %}{% if candidate.categories contains category %}{% assign same_category = true %}{% endif %}{% endfor %}
+      {% if shared_tags > 0 or same_category %}
+        {% capture related_key %}{{ shared_tags }}-{{ candidate.date | date: "%Y%m%d%H%M%S" }}{% endcapture %}
+        {% capture related_html %}<li class="rule is-in"><a class="related-row" href="{{ candidate.url | relative_url }}"><span class="related-row__title">{{ candidate.title | escape }}</span><time class="mono" datetime="{{ candidate.date | date_to_xmlschema }}">{{ candidate.date | date: '%Y.%m.%d' }} <i>↗</i></time></a></li>{% endcapture %}
+        {% capture related_entry %}{{ related_key }}|||{{ related_html }}{% endcapture %}
+        {% assign related_entry_array = related_entry | split: "," %}
+        {% assign related_entries = related_entries | concat: related_entry_array %}
+      {% endif %}
     {% endif %}
-  </article>
-  <aside class="toc-card glass-l1" id="toc-panel" aria-label="本文目录">
-    <p class="eyebrow">ON THIS PAGE</p><h2>目录</h2><ol id="table-of-contents"></ol>
-  </aside>
-</div>
+  {% endfor %}
+  {% if related_entries.size > 0 %}
+  {% assign sorted_entries = related_entries | sort | reverse %}
+  <section class="related-posts" aria-labelledby="related-title">
+    <span class="label mono" id="related-title"><i class="label__stroke" aria-hidden="true"></i>相关手记 · RELATED</span>
+    <ul class="rows rows--related">
+      {% assign shown = 0 %}
+      {% for entry in sorted_entries %}
+        {% if shown < 3 %}
+          {% assign entry_parts = entry | split: "|||" %}
+          {{ entry_parts[1] }}
+          {% assign shown = shown | plus: 1 %}
+        {% endif %}
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+
+  <nav class="post-nav rule is-in" aria-label="文章导航">
+    {% if page.previous %}
+    <a class="post-nav__item" href="{{ page.previous.url | relative_url }}">
+      <span class="mono">← 上一篇</span>
+      <b>{{ page.previous.title | escape }}</b>
+    </a>
+    {% endif %}
+    {% if page.next %}
+    <a class="post-nav__item post-nav__item--next" href="{{ page.next.url | relative_url }}">
+      <span class="mono">下一篇 →</span>
+      <b>{{ page.next.title | escape }}</b>
+    </a>
+    {% endif %}
+  </nav>
+
+  {% if site.comments and site.comments.provider == "utterances" and site.comments.repo %}
+  <section class="comments-section rule is-in" aria-labelledby="comments-title">
+    <span class="label mono" id="comments-title"><i class="label__stroke" aria-hidden="true"></i>留言 · COMMENTS</span>
+    <p class="comments-note">评论由 GitHub Issues 驱动，登录 GitHub 后即可留下想法。</p>
+    <div class="comments-container" data-comments data-repo="{{ site.comments.repo | escape }}" data-issue-term="{{ site.comments.issue_term | default: 'pathname' | escape }}" data-label="{{ site.comments.label | default: 'comment' | escape }}" data-theme="{{ site.comments.theme | default: 'preferred-color-scheme' | escape }}">
+      <p class="comments-fallback mono">评论区加载中……</p>
+    </div>
+  </section>
+  {% endif %}
+</article>

@@ -4,32 +4,42 @@ title: 标签
 permalink: /tags/
 ---
 
-<section class="page-hero">
-  <p class="section-kicker"><span class="kicker-line"></span> TAGS &amp; TOPICS</p>
-  <h1>标签</h1>
-  <p class="page-intro">按主题浏览全部记录，共 {{ site.tags.size }} 个标签。</p>
+<section class="sub-hero">
+  <span class="label mono"><i class="label__stroke" aria-hidden="true"></i>标签 · TOPICS</span>
+  <h1 class="sub-hero__title">按主题翻阅</h1>
+  <p class="sub-hero__lead">全部记录按关键词归类，目前共 {{ site.tags.size }} 个标签。</p>
 </section>
 
-<div class="tag-cloud" role="navigation" aria-label="标签快速跳转">
+<div class="tags-wrap">
+  <div class="rule is-in"></div>
+  <nav class="tag-cloud mono" aria-label="标签快速跳转">
+    {% for pair in site.tags %}
+    {% assign tag_id = pair[0] | replace: ' ', '-' | downcase %}
+    <a class="tag-chip" href="#tag-{{ tag_id }}"># {{ pair[0] | escape }} <em>{{ pair[1] | size }}</em></a>
+    {% endfor %}
+  </nav>
+
   {% for pair in site.tags %}
   {% assign tag_id = pair[0] | replace: ' ', '-' | downcase %}
-  <a href="#tag-{{ tag_id }}">{{ pair[0] | escape }} <span class="tag-count">{{ pair[1] | size }}</span></a>
+  <section class="archive-year" id="tag-{{ tag_id }}">
+    <div class="rule is-in"></div>
+    <div class="archive-year__grid">
+      <div class="archive-year__label">
+        <h2>{{ pair[0] | escape }}</h2>
+        <span class="mono">{{ pair[1] | size }} 篇记录</span>
+      </div>
+      <ul class="rows rows--archive">
+        {% for post in pair[1] %}
+        <li class="rule is-in">
+          <a class="archive-row" href="{{ post.url | relative_url }}">
+            <time class="mono" datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: '%Y.%m.%d' }}</time>
+            <span class="archive-row__title">{{ post.title | escape }}</span>
+            <span class="archive-row__cat mono">{{ post.categories | first | default: '随笔' | escape }} <i>↗</i></span>
+          </a>
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+  </section>
   {% endfor %}
 </div>
-
-{% for pair in site.tags %}
-{% assign tag_id = pair[0] | replace: ' ', '-' | downcase %}
-<section class="glass-card glass-l2 tag-section" id="tag-{{ tag_id }}" data-spotlight>
-  <h2>{{ pair[0] | escape }}<span>{{ pair[1] | size }} 篇</span></h2>
-  <ul class="tag-post-list">
-    {% for post in pair[1] %}
-    <li>
-      <a href="{{ post.url | relative_url }}">
-        <span>{{ post.title | escape }}</span>
-        <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: '%Y.%m.%d' }}</time>
-      </a>
-    </li>
-    {% endfor %}
-  </ul>
-</section>
-{% endfor %}
